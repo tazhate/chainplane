@@ -57,6 +57,13 @@ release until the API is promoted to `v1beta1`.
   existing node on Erigon 2.
 - reth v2 keeps reading v1 databases; only new datadirs use the v2
   storage layout.
+- cosmos: gaia v28.3.1 -> v29.2.1. Cosmos Hub runs v29.2.0, so a v28 node
+  stops right after state sync. Gaia v29 ships CometBFT v0.38.27, which
+  panics on the cosmoshub-4 genesis before state sync starts
+  (cometbft#6180, `Negative MaxDataBytesNoEvidence`). A fresh cosmos node
+  now state syncs with the nop mempool. Once block sync passes the
+  restored height, the start script stops the node, restores the flood
+  mempool and starts it again on the persisted state.
 
 ### Not changed
 

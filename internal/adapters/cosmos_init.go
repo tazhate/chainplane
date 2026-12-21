@@ -78,6 +78,14 @@ type cosmosNode struct {
 	// node replays the chain from genesis.
 	StateSyncRPC []string
 
+	// NopMempoolStateSync starts state sync with the CometBFT nop mempool
+	// and switches back to flood once block sync has applied a block above
+	// the restored snapshot. CometBFT v0.38.26+ reserves 3,358 bytes per
+	// validator for the commit (ML-DSA-65 signature size), so a fresh node
+	// whose genesis has a small block.max_bytes panics in the flood
+	// mempool's TxPreCheck before state sync starts (cometbft#6180).
+	NopMempoolStateSync bool
+
 	// Toolbox is set for images without sh, curl/wget, sha256sum or the
 	// coreutils the script needs (distroless osmosis, mezo, sei): a
 	// sidecar copies busybox to the data volume and the script runs on it,
@@ -228,7 +236,7 @@ if [ ! -f $C/genesis.json ]; then
       tset $C/config.toml statesync trust_height $TRUST
       tset $C/config.toml statesync trust_hash '"'$HASH'"'
       echo "state sync from trust height $TRUST ($HASH)"
-    else
+` + n.nopMempoolMark() + `    else
       echo "no state sync RPC answered, syncing from genesis" >&2
     fi
   fi
@@ -259,6 +267,54 @@ if [ ! -f $C/genesis.json ]; then
 	b.WriteString(`  mv $C/genesis.part $C/genesis.json
 fi
 [ -s /config/app.toml ] && tmerge /config/app.toml $C/app.toml
-exec $B start --home $H "$@"`)
+` + n.nopMempoolSync() + `exec $B start --home $H "$@"`)
 	return b.String()
+}
+
+// nopMempoolMark switches a node that is about to state sync to the nop
+// mempool and leaves a marker for nopMempoolSync. It runs inside the
+// first-start block, after state sync is configured.
+func (n cosmosNode) nopMempoolMark() string {
+	if !n.NopMempoolStateSync {
+		return ""
+	}
+	return `      tset $C/config.toml mempool type '"nop"'
+      tset $C/config.toml consensus create_empty_blocks true
+      touch $H/nop-mempool-sync
+      echo "state sync starts with the nop mempool (cometbft#6180)"
+`
+}
+
+// nopMempoolSync runs the node in the background while the marker is set,
+// waits until the latest block height has grown past the first non-zero
+// value (the restored snapshot), stops the node, restores the flood
+// mempool and removes the marker. The node then starts on the persisted
+// state instead of genesis. If the node exits before that, the script
+// fails and the next start repeats the nop phase.
+func (n cosmosNode) nopMempoolSync() string {
+	if !n.NopMempoolStateSync {
+		return ""
+	}
+	return `if [ -f $H/nop-mempool-sync ]; then
+  $B start --home $H "$@" &
+  P=$!
+  trap 'kill -TERM $P 2>/dev/null' TERM INT
+  FIRST=
+  SYNCED=
+  while kill -0 $P 2>/dev/null; do
+    sleep 15
+    HT=$(get http://127.0.0.1:26657/status - 2>/dev/null | grep -oE '"latest_block_height":"[0-9]+"' | grep -oE '[0-9]+') || true
+    [ -n "$HT" ] && [ "$HT" -gt 0 ] || continue
+    [ -n "$FIRST" ] || { FIRST=$HT; continue; }
+    [ "$HT" -gt "$FIRST" ] && { SYNCED=$HT; break; }
+  done
+  kill -TERM $P 2>/dev/null || true
+  wait $P || true
+  trap - TERM INT
+  [ -n "$SYNCED" ] || { echo "node exited during the nop mempool state sync" >&2; exit 1; }
+  tset $C/config.toml mempool type '"flood"'
+  rm -f $H/nop-mempool-sync
+  echo "state sync done, block sync at $SYNCED; restarting with the flood mempool"
+fi
+`
 }

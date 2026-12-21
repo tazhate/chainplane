@@ -313,7 +313,7 @@ All Cosmos chains use `--home /data` for snapshot compatibility.
 
 | Chain | Image | RPC Port |
 |-------|-------|----------|
-| `cosmos` | `ghcr.io/cosmos/gaia:v28.3.1` | 26657 |
+| `cosmos` | `ghcr.io/cosmos/gaia:v29.2.1` | 26657 |
 | `osmosis` | `osmolabs/osmosis:32.0.4` | 26657 |
 | `sei` | `ghcr.io/sei-protocol/sei:v6.8.0` | 26657 |
 | `axelar` | `axelarnet/axelar-core:v1.6.3` | 26657 |

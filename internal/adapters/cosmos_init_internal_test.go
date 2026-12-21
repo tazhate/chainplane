@@ -251,3 +251,74 @@ func TestCosmosScriptGenesisRPC(t *testing.T) {
 		t.Errorf("unwrapped genesis = %s, want %s", got, inner)
 	}
 }
+
+// TestCosmosScriptNopMempoolSync runs the nop mempool phase of the Cosmos
+// Hub script against a fake node: it must wait until the block height grows
+// past the restored snapshot, stop the node, restore the flood mempool and
+// drop the marker. Other Cosmos chains must not get the phase at all.
+func TestCosmosScriptNopMempoolSync(t *testing.T) {
+	for name, n := range cosmosNodes {
+		if got := strings.Contains(n.script(), "nop-mempool-sync"); got != n.NopMempoolStateSync {
+			t.Errorf("%s: nop mempool phase in script = %v, NopMempoolStateSync = %v", name, got, n.NopMempoolStateSync)
+		}
+	}
+	if !cosmosHubNode.NopMempoolStateSync {
+		t.Fatal("cosmoshub needs the nop mempool phase (cometbft#6180)")
+	}
+
+	script := cosmosHubNode.script()
+	if !strings.Contains(script, `tset $C/config.toml mempool type '"nop"'`) {
+		t.Error("first start does not switch to the nop mempool")
+	}
+	start := strings.Index(script, "if [ -f $H/nop-mempool-sync ]; then")
+	end := strings.LastIndex(script, `exec $B start`)
+	if start < 0 || end < start {
+		t.Fatal("cannot locate the nop mempool phase in the script")
+	}
+	phase := script[start:end]
+
+	dir := t.TempDir()
+	conf := filepath.Join(dir, "config")
+	if err := os.MkdirAll(conf, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cfg := filepath.Join(conf, "config.toml")
+	if err := os.WriteFile(cfg, []byte("[mempool]\ntype = \"nop\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	marker := filepath.Join(dir, "nop-mempool-sync")
+	if err := os.WriteFile(marker, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	// The fake node idles until it is killed. The fake get serves heights
+	// 0 (state sync running), 900 (snapshot restored) and 901 (block sync).
+	node := filepath.Join(dir, "gaiad")
+	if err := os.WriteFile(node, []byte("#!/bin/sh\nexec sleep 60\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	heights := filepath.Join(dir, "heights")
+	if err := os.WriteFile(heights, []byte("0\n900\n900\n901\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	fakes := `sleep() { :; }
+get() {
+  h=$(head -n 1 ` + heights + `); sed -i 1d ` + heights + `
+  echo '{"result":{"sync_info":{"latest_block_height":"'"$h"'"}}}'
+}
+B=` + node + `
+H=` + dir + `
+C=` + conf + `
+`
+	runShell(t, cosmosScriptHelpers(t)+fakes+phase)
+
+	got, err := os.ReadFile(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(got), `type = "flood"`) {
+		t.Errorf("mempool not restored to flood:\n%s", got)
+	}
+	if _, err := os.Stat(marker); !os.IsNotExist(err) {
+		t.Errorf("marker still present: %v", err)
+	}
+}
