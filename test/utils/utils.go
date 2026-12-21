@@ -19,6 +19,7 @@ package utils
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"fmt"
 	"os"
 	"os/exec"
@@ -79,7 +80,7 @@ func UninstallPrometheusOperator() {
 
 // IsPrometheusCRDsInstalled checks if any Prometheus CRDs are installed
 // by verifying the existence of key CRDs related to Prometheus.
-func IsPrometheusCRDsInstalled() bool {
+func IsPrometheusCRDsInstalled() (bool, error) {
 	// List of common Prometheus CRDs
 	prometheusCRDs := []string{
 		"prometheuses.monitoring.coreos.com",
@@ -90,18 +91,18 @@ func IsPrometheusCRDsInstalled() bool {
 	cmd := exec.Command("kubectl", "get", "crds", "-o", "custom-columns=NAME:.metadata.name")
 	output, err := Run(cmd)
 	if err != nil {
-		return false
+		return false, err
 	}
 	crdList := GetNonEmptyLines(output)
 	for _, crd := range prometheusCRDs {
 		for _, line := range crdList {
 			if strings.Contains(line, crd) {
-				return true
+				return true, nil
 			}
 		}
 	}
 
-	return false
+	return false, nil
 }
 
 // UninstallCertManager uninstalls the cert manager
@@ -134,7 +135,7 @@ func InstallCertManager() error {
 
 // IsCertManagerCRDsInstalled checks if any Cert Manager CRDs are installed
 // by verifying the existence of key CRDs related to Cert Manager.
-func IsCertManagerCRDsInstalled() bool {
+func IsCertManagerCRDsInstalled() (bool, error) {
 	// List of common Cert Manager CRDs
 	certManagerCRDs := []string{
 		"certificates.cert-manager.io",
@@ -149,7 +150,7 @@ func IsCertManagerCRDsInstalled() bool {
 	cmd := exec.Command("kubectl", "get", "crds")
 	output, err := Run(cmd)
 	if err != nil {
-		return false
+		return false, err
 	}
 
 	// Check if any of the Cert Manager CRDs are present
@@ -157,21 +158,22 @@ func IsCertManagerCRDsInstalled() bool {
 	for _, crd := range certManagerCRDs {
 		for _, line := range crdList {
 			if strings.Contains(line, crd) {
-				return true
+				return true, nil
 			}
 		}
 	}
 
-	return false
+	return false, nil
+}
+
+// KindClusterName returns the Kind cluster under test: KIND_CLUSTER, or "kind" by default.
+func KindClusterName() string {
+	return cmp.Or(os.Getenv("KIND_CLUSTER"), "kind")
 }
 
 // LoadImageToKindClusterWithName loads a local docker image to the kind cluster
 func LoadImageToKindClusterWithName(name string) error {
-	cluster := "kind"
-	if v, ok := os.LookupEnv("KIND_CLUSTER"); ok {
-		cluster = v
-	}
-	kindOptions := []string{"load", "docker-image", name, "--name", cluster}
+	kindOptions := []string{"load", "docker-image", name, "--name", KindClusterName()}
 	cmd := exec.Command("kind", kindOptions...)
 	_, err := Run(cmd)
 	return err

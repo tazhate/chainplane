@@ -10,6 +10,15 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+### Fixed
+
+- The e2e suite runs only against the Kind cluster. `go test ./...` used to
+  include it, and its teardown ran `kubectl delete` for the Prometheus
+  Operator and cert-manager bundles in the current kubectl context, even
+  when setup had failed. The suite now needs `-tags e2e` (set by
+  `make test-e2e`), takes its kubeconfig from Kind, and removes only what
+  it installed.
+
 ## [0.6.0] - 2026-12-21
 
 Toolchain refresh (Go 1.27, Kubernetes libraries 0.37), a pass over every

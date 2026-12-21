@@ -14,12 +14,15 @@ See the License for the specific language governing permissions and
 limitations under the License.
 */
 
+//go:build e2e
+
 package e2e
 
 import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"testing"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -36,10 +39,11 @@ var (
 	// re-installation and conflicts.
 	skipPrometheusInstall  = os.Getenv("PROMETHEUS_INSTALL_SKIP") == "true"
 	skipCertManagerInstall = os.Getenv("CERT_MANAGER_INSTALL_SKIP") == "true"
-	// isPrometheusOperatorAlreadyInstalled will be set true when prometheus CRDs be found on the cluster
-	isPrometheusOperatorAlreadyInstalled = false
-	// isCertManagerAlreadyInstalled will be set true when CertManager CRDs be found on the cluster
-	isCertManagerAlreadyInstalled = false
+	// installedPrometheusOperator is set right before the suite installs the Prometheus Operator.
+	// AfterSuite also runs when BeforeSuite fails, so teardown removes only what the suite installed.
+	installedPrometheusOperator = false
+	// installedCertManager is the same for CertManager.
+	installedCertManager = false
 
 	// projectImage is the name of the image which will be build and loaded
 	// with the code source changes to be tested.
@@ -51,9 +55,26 @@ var (
 // The default setup requires Kind, builds/loads the Manager Docker image locally, and installs
 // CertManager and Prometheus.
 func TestE2E(t *testing.T) {
+	useKindKubeconfig(t)
 	RegisterFailHandler(Fail)
 	_, _ = fmt.Fprintf(GinkgoWriter, "Starting chainplane integration test suite\n")
 	RunSpecs(t, "e2e suite")
+}
+
+// useKindKubeconfig points kubectl, and every make target the suite calls, at the Kind cluster.
+// The current context of the developer's kubeconfig is never used: it can be a production cluster.
+func useKindKubeconfig(t *testing.T) {
+	t.Helper()
+	cluster := utils.KindClusterName()
+	kubeconfig, err := exec.CommandContext(t.Context(), "kind", "get", "kubeconfig", "--name", cluster).Output()
+	if err != nil {
+		t.Fatalf("no kubeconfig for Kind cluster %q, refusing to use the current kubectl context: %v", cluster, err)
+	}
+	path := filepath.Join(t.TempDir(), "kubeconfig")
+	if err := os.WriteFile(path, kubeconfig, 0o600); err != nil {
+		t.Fatalf("write Kind kubeconfig: %v", err)
+	}
+	t.Setenv("KUBECONFIG", path)
 }
 
 var _ = BeforeSuite(func() {
@@ -77,8 +98,10 @@ var _ = BeforeSuite(func() {
 	// Setup Prometheus and CertManager before the suite if not skipped and if not already installed
 	if !skipPrometheusInstall {
 		By("checking if prometheus is installed already")
-		isPrometheusOperatorAlreadyInstalled = utils.IsPrometheusCRDsInstalled()
-		if !isPrometheusOperatorAlreadyInstalled {
+		installed, err := utils.IsPrometheusCRDsInstalled()
+		Expect(err).NotTo(HaveOccurred(), "Failed to list CRDs")
+		if !installed {
+			installedPrometheusOperator = true
 			_, _ = fmt.Fprintf(GinkgoWriter, "Installing Prometheus Operator...\n")
 			Expect(utils.InstallPrometheusOperator()).To(Succeed(), "Failed to install Prometheus Operator")
 		} else {
@@ -87,8 +110,10 @@ var _ = BeforeSuite(func() {
 	}
 	if !skipCertManagerInstall {
 		By("checking if cert manager is installed already")
-		isCertManagerAlreadyInstalled = utils.IsCertManagerCRDsInstalled()
-		if !isCertManagerAlreadyInstalled {
+		installed, err := utils.IsCertManagerCRDsInstalled()
+		Expect(err).NotTo(HaveOccurred(), "Failed to list CRDs")
+		if !installed {
+			installedCertManager = true
 			_, _ = fmt.Fprintf(GinkgoWriter, "Installing CertManager...\n")
 			Expect(utils.InstallCertManager()).To(Succeed(), "Failed to install CertManager")
 		} else {
@@ -98,12 +123,12 @@ var _ = BeforeSuite(func() {
 })
 
 var _ = AfterSuite(func() {
-	// Teardown Prometheus and CertManager after the suite if not skipped and if they were not already installed
-	if !skipPrometheusInstall && !isPrometheusOperatorAlreadyInstalled {
+	// Teardown Prometheus and CertManager only if this suite installed them
+	if installedPrometheusOperator {
 		_, _ = fmt.Fprintf(GinkgoWriter, "Uninstalling Prometheus Operator...\n")
 		utils.UninstallPrometheusOperator()
 	}
-	if !skipCertManagerInstall && !isCertManagerAlreadyInstalled {
+	if installedCertManager {
 		_, _ = fmt.Fprintf(GinkgoWriter, "Uninstalling CertManager...\n")
 		utils.UninstallCertManager()
 	}
