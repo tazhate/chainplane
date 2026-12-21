@@ -66,7 +66,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "ghcr.io/coredao-org/core-chain:1.0.27",
 	},
 	chainsv1alpha2.ChainCosmos: {
-		"": "ghcr.io/cosmos/gaia:v28.3.1",
+		"": "ghcr.io/cosmos/gaia:v29.2.1",
 	},
 	chainsv1alpha2.ChainCronos: {
 		"": "",

@@ -124,6 +124,9 @@ var cosmosHubNode = cosmosNode{
 	Seeds:           "ade4d8bc8cbe014af6ebdf3cb7b1e9ad36f412c0@seeds.polkachu.com:14956,8542cd7e6bf9d260fef543bc49e59be5a3fa9074@seed.publicnode.com:26656,b85358e035343a3b15e77e1102857dcdaf70053b@seeds.bluestake.net:28156,00bf1f9d3c65137dc99c40cd03864384ce0ef7c3@cosmoshub-mainnet-seed.itrocket.net:34656",
 	PersistentPeers: "1da54d20c7339713f1d6d28dd2117087dd33d0ca@cosmos-seed.icycro.org:26656,2441723e318545be469d43611d331e3271477ede@cosmoshub-mainnet-peer.itrocket.net:34656",
 	StateSyncRPC:    []string{"https://cosmos-rpc.polkachu.com:443", "https://cosmoshub.rpc.kjnodes.com:443"},
+	// The cosmoshub-4 genesis has block.max_bytes 200000 and 125
+	// validators, which gaia v29 (CometBFT v0.38.27) cannot fit.
+	NopMempoolStateSync: true,
 }
 
 // ContainerCommand initializes /data on first start; see cosmosNode.Command.

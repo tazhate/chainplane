@@ -11,7 +11,7 @@ This document describes every blockchain adapter supported by the operator, incl
 | Solana | agave | `anzaxyz/agave:v3.1.14` | 8899 | 8900 | Non-voting RPC node, startup probe (1h) |
 | TRON | java-tron | `tronprotocol/java-tron:GreatVoyage-v4.8.1` | 8090 (HTTP) | - | Startup probe (6h mainnet), custom JVM command |
 | TON | validator-engine | `ghcr.io/ton-blockchain/ton:v2026.08-amd64` | 30003 (liteserver) | - | UDP NodePort, startup probe (24h), dump restore |
-| Cosmos | gaiad | `ghcr.io/cosmos/gaia:v27.0.0` | 26657 (Tendermint) / 1317 (API) | - | CometBFT state sync, startup probe (1h) |
+| Cosmos | gaiad | `ghcr.io/cosmos/gaia:v29.2.1` | 26657 (Tendermint) / 1317 (API) | - | CometBFT state sync, startup probe (1h) |
 | Avalanche | avalanchego | `avaplatform/avalanchego:v1.14.1` | 9650 | - | Startup probe (2h), delegates to C-Chain EVM |
 | BSC | bsc-geth | `ghcr.io/bnb-chain/bsc:1.6.7` | 8545 | 8546 | Genesis download on first run |
 | Cardano | cardano-node | `ghcr.io/intersectmbo/cardano-node:10.6.2` | 12798 (metrics) | - | Startup probe (3h), Prometheus health check |
@@ -186,7 +186,7 @@ This document describes every blockchain adapter supported by the operator, incl
 ### Cosmos (Cosmos Hub)
 
 **Supported clients:** gaiad (Cosmos Hub)
-**Default image:** `ghcr.io/cosmos/gaia:v27.0.0`
+**Default image:** `ghcr.io/cosmos/gaia:v29.2.1`
 **Config file:** `app.toml`
 
 **Ports:**
@@ -202,6 +202,7 @@ This document describes every blockchain adapter supported by the operator, incl
 - Persistent peers: kjnodes snapshot provider
 - Genesis downloaded from public URL (configurable via COSMOS_GENESIS_URL)
 - Snapshot boot path detected via `application.db` presence
+- A fresh state sync runs with the CometBFT `nop` mempool, because gaia v29 (CometBFT v0.38.27) panics on the cosmoshub-4 genesis otherwise (cometbft#6180). After block sync passes the restored height, the script stops the node, sets `mempool.type = "flood"` and starts it again; the `/data/nop-mempool-sync` marker shows that this phase is still pending
 
 **Special features:**
 - **Startup probe:** 1h (120 x 30s) for state sync
