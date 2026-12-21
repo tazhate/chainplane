@@ -12,6 +12,10 @@ release until the API is promoted to `v1beta1`.
 
 ### Added
 
+- `versioncheck -update` also rewrites the README image tables from
+  `versions_gen.go`, and `versioncheck -readme` does only that, without
+  registry checks. A test fails when a README row names an image other
+  than the chain's default; 64 rows had drifted.
 - The ChainInstance webhook warns on create and update for chains whose
   network is shut down: kroma, fantom, lisk and superseed. Such objects are
   still admitted, so existing nodes keep reconciling.
