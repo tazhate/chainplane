@@ -60,7 +60,7 @@ kind create cluster
 make test-e2e
 ```
 
-E2E tests use Ginkgo and require a running Kind cluster. They build and load the operator image locally, install CRDs, deploy the controller, and verify reconciliation against real Kubernetes resources.
+E2E tests use Ginkgo and require a running Kind cluster. They are behind the `e2e` build tag and take their kubeconfig from Kind (`KIND_CLUSTER`, default `kind`), so the current kubectl context is never touched. They build and load the operator image locally, install CRDs, deploy the controller, and verify reconciliation against real Kubernetes resources.
 
 ### Linting
 
