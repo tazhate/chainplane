@@ -10,6 +10,12 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- **cronos, wemix, sonic, hyperliquid, bittorrent**: the adapters now set the
+  command, arguments and data layout for our own images. If you ran one of
+  these chains with `spec.image`, drop it and start on a new volume.
+
 ### Added
 
 - Images for **cronos**, **wemix**, **sonic**, **hyperliquid** and

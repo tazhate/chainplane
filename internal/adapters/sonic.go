@@ -73,30 +73,44 @@ func (a *sonicAdapter) ContainerArgs(_ chainsv1alpha2.ChainInstanceSpec) []strin
 }
 
 // sonicPrimeScript downloads the genesis file and imports it. The resolved
-// URL is kept, so that a restarted download resumes the same file. The
-// import cannot resume and starts over.
-const sonicPrimeScript = `set -eu
-if [ -f ` + sonicDataDir + `.primed ]; then exit 0; fi
+// URL is kept, so that a restarted download resumes the same file; if that
+// file is gone upstream, the next try takes the latest one. The import cannot
+// resume and starts over. A datadir without the import marker is not ours: it
+// was restored or synced some other way, and is left alone.
+const sonicPrimeScript = `set -euo pipefail
+d=` + sonicDataDir + `
 g=/data/sonic-genesis
+if [ -f "$d.primed" ]; then exit 0; fi
+if [ -d "$d" ] && [ ! -f "$g.importing" ]; then
+  echo "$d exists, nothing to import"
+  exit 0
+fi
 if [ ! -s "$g.url" ]; then
   curl -fsSIL -o /dev/null -w '%{url_effective}' "$GENESIS_URL" > "$g.url.tmp"
   mv "$g.url.tmp" "$g.url"
 fi
 url=$(cat "$g.url")
-want=$(curl -fsSL "$url.md5" | cut -d' ' -f1)
+f=$g-$(basename "$url")
 if [ ! -f "$g.ok" ]; then
+  if ! want=$(curl -fsSL --retry 5 "$url.md5" | cut -d' ' -f1); then
+    echo "no checksum for $url" >&2
+    rm -f "$g.url"
+    exit 1
+  fi
+  find /data -maxdepth 1 -name 'sonic-genesis-*' ! -path "$f" -delete
   echo "downloading $url"
-  curl -fsSL --retry 20 --retry-all-errors -C - -o "$g.g" "$url"
-  if ! echo "$want  $g.g" | md5sum -c -; then
-    rm -f "$g.g" "$g.url"
+  curl -fsSL --retry 20 --retry-all-errors -C - -o "$f" "$url"
+  if ! echo "$want  $f" | md5sum -c -; then
+    rm -f "$f" "$g.url"
     exit 1
   fi
   touch "$g.ok"
 fi
-rm -rf ` + sonicDataDir + `
-sonictool --datadir ` + sonicDataDir + ` --cache "$CACHE_MB" genesis "$g.g"
-touch ` + sonicDataDir + `.primed
-rm -f "$g.g" "$g.url" "$g.ok"
+touch "$g.importing"
+rm -rf "$d"
+sonictool --datadir "$d" --cache "$CACHE_MB" genesis "$f"
+touch "$d.primed"
+rm -f "$f" "$g.url" "$g.ok" "$g.importing"
 `
 
 // InitContainers primes the datadir from the pruned genesis, or from the
