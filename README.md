@@ -232,7 +232,7 @@ their own geth forks with `--config /config/config.toml`.
 | `ink` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
 | `bob` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
 | `boba-eth` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
-| `kroma` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
+| `kroma` | none, network shut down 2025-06-30 | 8545 |
 | `lisk` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0`, frozen, network shut down | 8545 |
 | `fraxtal` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
 | `celo` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |

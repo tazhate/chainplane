@@ -314,3 +314,35 @@ func TestValidateImageRequired(t *testing.T) {
 		}
 	})
 }
+
+// TestValidateCreate_SunsetChainWarns checks that shut-down chains are still
+// admitted, so existing objects keep reconciling, but carry a warning, and
+// that a live chain gets no such warning.
+func TestValidateCreate_SunsetChainWarns(t *testing.T) {
+	v := &ChainInstanceValidator{}
+	for chain := range sunsetChains {
+		if _, ok := validationRegistry[chain]; !ok {
+			t.Errorf("sunset chain %s is not in validationRegistry", chain)
+		}
+		node := newValidNode()
+		node.Spec.Chain = chain
+		node.Spec.Storage.Size = validationRegistry[chain].MinStorage
+		warnings, err := v.ValidateCreate(context.Background(), node)
+		if err != nil {
+			t.Errorf("%s: sunset chain rejected: %v", chain, err)
+		}
+		if len(warnings) != 1 || !strings.Contains(warnings[0], "is shut down") {
+			t.Errorf("%s: warnings = %q, want one shut-down warning", chain, warnings)
+		}
+	}
+
+	warnings, err := v.ValidateCreate(context.Background(), newValidNode())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, w := range warnings {
+		if strings.Contains(w, "is shut down") {
+			t.Errorf("ethereum got a shut-down warning: %q", w)
+		}
+	}
+}

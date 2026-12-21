@@ -59,6 +59,16 @@ type chainConstraints struct {
 	MinMemory resource.Quantity
 }
 
+// sunsetChains maps chains whose networks were shut down to the reason. The
+// webhook still admits them, so existing objects keep reconciling, but warns
+// on every create and update: there is nothing left to sync from.
+var sunsetChains = map[Chain]string{
+	ChainKroma:     "Kroma L2 shut down on 2025-06-30",
+	ChainFantom:    "Fantom Opera shut down on 2026-06-30; use chain sonic",
+	ChainLisk:      "Lisk was sunset and left the superchain registry on 2026-11-17",
+	ChainSuperseed: "Superseed was sunset and left the superchain registry on 2026-11-17",
+}
+
 // validationRegistry maps every supported chain to its resource recommendations.
 // Chains absent from this map are rejected by the webhook (hard error).
 var validationRegistry = map[Chain]chainConstraints{
@@ -307,6 +317,14 @@ func validateChainInstanceSpec(node *ChainInstance) (admission.Warnings, error) 
 			specPath.Child("chain"),
 			node.Spec.Chain,
 			supportedChainNames(),
+		))
+	}
+
+	if reason, ok := sunsetChains[node.Spec.Chain]; ok {
+		warnings = append(warnings, fmt.Sprintf(
+			"chain %q is shut down (%s): the node has no network to follow, "+
+				"and the chain will be removed in a future release",
+			node.Spec.Chain, reason,
 		))
 	}
 

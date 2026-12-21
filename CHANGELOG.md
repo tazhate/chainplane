@@ -10,6 +10,12 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+### Added
+
+- The ChainInstance webhook warns on create and update for chains whose
+  network is shut down: kroma, fantom, lisk and superseed. Such objects are
+  still admitted, so existing nodes keep reconciling.
+
 ### Changed
 
 - Go 1.27, k8s.io/* v0.37.4, controller-runtime v0.25.3. The ChainInstance
