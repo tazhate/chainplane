@@ -65,6 +65,16 @@ func parseOverride(s string) (imageOverride, error) {
 	}, nil
 }
 
+// imageSpec splits an image reference into spec.image, or returns nil for a
+// reference without a tag.
+func imageSpec(ref string) *chainsv1alpha2.ImageSpec {
+	i := strings.LastIndex(ref, ":")
+	if i < 0 || strings.ContainsAny(ref[i:], "/") || strings.Contains(ref, "@") {
+		return nil
+	}
+	return &chainsv1alpha2.ImageSpec{Repository: ref[:i], Tag: ref[i+1:]}
+}
+
 // matches reports whether the override applies to a chain/client pair.
 func (o imageOverride) matches(chain chainsv1alpha2.Chain, client string) bool {
 	return o.chain == chain && (o.client == "" || o.client == strings.ToLower(client))

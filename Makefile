@@ -141,6 +141,17 @@ run: manifests generate fmt vet ## Run a controller from your host.
 docker-build: ## Build docker image with the manager.
 	$(CONTAINER_TOOL) build -t ${IMG} .
 
+NODE_IMAGES_REPO ?= ghcr.io/tazhate/chainplane
+
+.PHONY: node-image
+node-image: ## Build images/$(CHAIN) under the tag of its adapter default. PUSH=1 also pushes it.
+	@ref=$$(grep -oE '"$(NODE_IMAGES_REPO)/$(CHAIN):[^"]+"' internal/adapters/versions_gen.go | tr -d '"'); \
+	test -n "$(CHAIN)" && test -n "$$ref" || { echo "usage: make node-image CHAIN=<directory in images/>"; exit 1; }; \
+	$(CONTAINER_TOOL) build --platform linux/amd64 \
+		--label org.opencontainers.image.source=https://github.com/tazhate/chainplane \
+		-t "$$ref" images/$(CHAIN) && \
+	if [ -n "$(PUSH)" ]; then $(CONTAINER_TOOL) push "$$ref"; fi
+
 .PHONY: docker-push
 docker-push: ## Push docker image with the manager.
 	$(CONTAINER_TOOL) push ${IMG}

@@ -85,6 +85,24 @@ func TestLevel0Targets(t *testing.T) {
 	}
 }
 
+func TestImageSpec(t *testing.T) {
+	for ref, want := range map[string]string{
+		"node:v1":                "node v1",
+		"localhost:5000/node:v1": "localhost:5000/node v1",
+		"localhost:5000/node":    "",
+		"node":                   "",
+		"node@sha256:abc":        "",
+	} {
+		got := ""
+		if s := imageSpec(ref); s != nil {
+			got = s.Repository + " " + s.Tag
+		}
+		if got != want {
+			t.Errorf("imageSpec(%q) = %q, want %q", ref, got, want)
+		}
+	}
+}
+
 const versionsGenSnippet = `package adapters
 
 var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{

@@ -41,7 +41,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "lncm/bitcoind:v28.0",
 	},
 	chainsv1alpha2.ChainBitTorrent: {
-		"": "",
+		"": "ghcr.io/tazhate/chainplane/bittorrent:v1.1.0",
 	},
 	chainsv1alpha2.ChainBlast: {
 		"": "blastio/blast-geth:mainnet-v1.8.0",
@@ -72,7 +72,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "ghcr.io/cosmos/gaia:v29.2.1",
 	},
 	chainsv1alpha2.ChainCronos: {
-		"": "",
+		"": "ghcr.io/tazhate/chainplane/cronos:v1.8.2",
 	},
 	chainsv1alpha2.ChainCronosZkEVM: {
 		"": "ghcr.io/cronos-labs/external-node:v31.3.0",
@@ -157,7 +157,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"op-node": "ghcr.io/hemilabs/op-node:7c70d2d",
 	},
 	chainsv1alpha2.ChainHyperliquid: {
-		"": "",
+		"": "ghcr.io/tazhate/chainplane/hyperliquid:20260909",
 	},
 	chainsv1alpha2.ChainImmutableZkEVM: {
 		"": "ghcr.io/immutable/immutable-geth/immutable-geth:v1.0.0-beta.17",
@@ -287,7 +287,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"op-node": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainSonic: {
-		"": "",
+		"": "ghcr.io/tazhate/chainplane/sonic:v2.2.8",
 	},
 	chainsv1alpha2.ChainStarknet: {
 		"": "nethermindeth/juno:v0.17.1",
@@ -328,7 +328,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "buildonviction/node:v2.6.2",
 	},
 	chainsv1alpha2.ChainWemix: {
-		"": "",
+		"": "ghcr.io/tazhate/chainplane/wemix:v0.11.0",
 	},
 	chainsv1alpha2.ChainWorldchain: {
 		"":        "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",

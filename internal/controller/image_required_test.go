@@ -31,10 +31,10 @@ import (
 var _ = Describe("Chains without a public image", func() {
 	It("fails the node with ImageRequired and creates no StatefulSet", func() {
 		ctx := context.Background()
-		nn := types.NamespacedName{Name: "cronos", Namespace: createTestNamespace(ctx, "img-req")}
+		nn := types.NamespacedName{Name: "shibarium", Namespace: createTestNamespace(ctx, "img-req")}
 
 		node := newTestNode(nn.Name, nn.Namespace)
-		node.Spec.Chain = chainsv1alpha2.ChainCronos
+		node.Spec.Chain = chainsv1alpha2.ChainShibarium
 		node.Spec.Client = ""
 		node.Spec.Image = nil
 		Expect(k8sClient.Create(ctx, node)).To(Succeed())
@@ -56,12 +56,12 @@ var _ = Describe("Chains without a public image", func() {
 
 	It("runs the chain once spec.image is set", func() {
 		ctx := context.Background()
-		nn := types.NamespacedName{Name: "cronos", Namespace: createTestNamespace(ctx, "img-set")}
+		nn := types.NamespacedName{Name: "shibarium", Namespace: createTestNamespace(ctx, "img-set")}
 
 		node := newTestNode(nn.Name, nn.Namespace)
-		node.Spec.Chain = chainsv1alpha2.ChainCronos
+		node.Spec.Chain = chainsv1alpha2.ChainShibarium
 		node.Spec.Client = ""
-		node.Spec.Image = &chainsv1alpha2.ImageSpec{Repository: "example.com/cronosd", Tag: "v1.8.0"}
+		node.Spec.Image = &chainsv1alpha2.ImageSpec{Repository: "example.com/bor", Tag: "v1.3.9"}
 		Expect(k8sClient.Create(ctx, node)).To(Succeed())
 		DeferCleanup(func() { _ = k8sClient.Delete(context.Background(), node) })
 
@@ -70,6 +70,6 @@ var _ = Describe("Chains without a public image", func() {
 
 		sts := &appsv1.StatefulSet{}
 		Expect(k8sClient.Get(ctx, nn, sts)).To(Succeed())
-		Expect(sts.Spec.Template.Spec.Containers[0].Image).To(Equal("example.com/cronosd:v1.8.0"))
+		Expect(sts.Spec.Template.Spec.Containers[0].Image).To(Equal("example.com/bor:v1.3.9"))
 	})
 })

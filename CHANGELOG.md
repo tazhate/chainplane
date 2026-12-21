@@ -16,6 +16,9 @@ release until the API is promoted to `v1beta1`.
   old single-client setup: the adapters now set the arguments of op-reth
   (op-geth for hemi) and add op-node. If you ran one of them with
   `spec.image`, drop it and start on a new volume.
+- **cronos, wemix, sonic, hyperliquid, bittorrent**: the adapters now set the
+  command, arguments and data layout for our own images. If you ran one of
+  these chains with `spec.image`, drop it and start on a new volume.
 
 ### Added
 
@@ -27,11 +30,18 @@ release until the API is promoted to `v1beta1`.
 - Helm values `snapshot.gcs.billingProject` and
   `snapshot.gcs.credentialsSecret` for Conduit's requester-pays snapshots
   (ronin, zircuit, doma).
+- Images for **cronos**, **wemix**, **sonic**, **hyperliquid** and
+  **bittorrent**, built from `images/` and published as
+  `ghcr.io/tazhate/chainplane/<chain>` (amd64 only). These chains no longer
+  need `spec.image`. Their adapters are rewritten around the images: cronos
+  uses state sync, sonic primes its datadir from the published genesis file,
+  bittorrent gets a `delivery` sidecar, hyperliquid a `pruner` sidecar (#32).
 
 ### Changed
 
 - **swell** is marked as shut down: it left the superchain registry on
   2026-05-26 and its RPC no longer answers.
+- `chainsmoke -image` also applies to sidecars that run the main image.
 
 ### Fixed
 

@@ -170,6 +170,8 @@ Node lifecycle: `Pending` → `Syncing` → `Healthy` → `Degraded` → (auto-r
 
 Chains marked "none, set `spec.image`" have no usable public container image upstream, or moved to a node stack the adapter does not model yet. The webhook rejects them without `spec.image`. If the webhook is disabled, the controller marks them `Failed` with a `Degraded` condition, reason `ImageRequired`.
 
+Images under `ghcr.io/tazhate/chainplane/` are built in this repository because upstream ships only binaries or source. They are `linux/amd64` only; see [images/](images/README.md).
+
 ### Bitcoin family (UTXO)
 
 | Chain | Image | RPC Port | Storage |
@@ -291,11 +293,11 @@ probes use the healthcheck port 3081.
 | `mantle` | `mantlenetworkio/mantle-op-reth:mantle-v1.6.3` | 8545 |
 | `linea` | `ethereum/client-go:v1.17.11` with a Maru consensus sidecar | 8545 |
 | `scroll` | `scrolltech/l2geth:scroll-v5.10.12` | 8545 |
-| `cronos` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
+| `cronos` | `ghcr.io/tazhate/chainplane/cronos:v1.8.2` | 8545 |
 | `ronin` | `ghcr.io/conduitxyz/conduit-op-reth:v2.6.0`, needs `snapshot.gcs` (see [Snapshot Bootstrap](#snapshot-bootstrap)) | 8545 |
 | `fuse` | `fusenet/node:nethermind-v1.36.2` | 8545 |
 | `core` | `ghcr.io/coredao-org/core-chain:1.0.27` | 8545 |
-| `wemix` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8588 |
+| `wemix` | `ghcr.io/tazhate/chainplane/wemix:v0.11.0` | 8588 |
 | `immutable-zkevm` | `ghcr.io/immutable/immutable-geth/immutable-geth:v1.0.0-beta.17` | 8545 |
 | `aurora` | none, set `spec.image` ([#31](https://github.com/tazhate/chainplane/issues/31)) | 8545 |
 | `telos` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
@@ -305,12 +307,12 @@ probes use the healthcheck port 3081.
 | `haqq` | `alhaqq/haqq:v1.9.5` | 8545 |
 | `hashkey` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `shibarium` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
-| `bittorrent` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
-| `sonic` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 18545 |
+| `bittorrent` | `ghcr.io/tazhate/chainplane/bittorrent:v1.1.0` | 8545 |
+| `sonic` | `ghcr.io/tazhate/chainplane/sonic:v2.2.8` | 18545 |
 | `moonbeam` | `moonbeamfoundation/moonbeam:v0.52.3` | 9933 |
 | `moonriver` | `moonbeamfoundation/moonbeam:v0.52.3` | 9933 |
 | `berachain` | `ghcr.io/berachain/beacon-kit:v1.5.2` | 26657 |
-| `hyperliquid` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 3001 |
+| `hyperliquid` | `ghcr.io/tazhate/chainplane/hyperliquid:20260909` | 3001 |
 | `monad` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `megaeth` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `plasma` | `ghcr.io/plasmalaboratories/plasma-consensus-public:0.15.0` | 8545 |

@@ -182,20 +182,15 @@ func TestGetUnknownChainReturnsNil(t *testing.T) {
 // Keep this list explicit so a default is never blanked by accident.
 var imageRequiredChains = map[chainsv1alpha2.Chain]bool{
 	chainsv1alpha2.ChainAurora:       true,
-	chainsv1alpha2.ChainBitTorrent:   true,
-	chainsv1alpha2.ChainCronos:       true,
 	chainsv1alpha2.ChainEvmos:        true,
 	chainsv1alpha2.ChainFantom:       true,
-	chainsv1alpha2.ChainHyperliquid:  true,
 	chainsv1alpha2.ChainKroma:        true,
 	chainsv1alpha2.ChainMantaPacific: true,
 	chainsv1alpha2.ChainMegaETH:      true,
 	chainsv1alpha2.ChainMonad:        true,
 	chainsv1alpha2.ChainShibarium:    true,
-	chainsv1alpha2.ChainSonic:        true,
 	chainsv1alpha2.ChainSwell:        true,
 	chainsv1alpha2.ChainTelos:        true,
-	chainsv1alpha2.ChainWemix:        true,
 	chainsv1alpha2.ChainZeroNetwork:  true,
 }
 
@@ -286,6 +281,10 @@ var noConfigChains = map[chainsv1alpha2.Chain]bool{
 	chainsv1alpha2.ChainDoma:        true, // op-reth + op-node, config sidecar
 	chainsv1alpha2.ChainKatana:      true, // op-reth + op-node, config sidecar
 	chainsv1alpha2.ChainHemi:        true, // op-geth + op-node, config sidecar
+	chainsv1alpha2.ChainWemix:       true, // flags only
+	chainsv1alpha2.ChainSonic:       true, // flags only
+	chainsv1alpha2.ChainBitTorrent:  true, // flags only
+	chainsv1alpha2.ChainHyperliquid: true, // flags only
 }
 
 func TestAllAdaptersConfigTemplate(t *testing.T) {
