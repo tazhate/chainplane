@@ -28,7 +28,3 @@ spec:
   health:
     blockLagThreshold: 30
     degradedTimeoutMinutes: 15
-  # L1 Ethereum RPC URL (override via extraEnv if needed)
-  extraEnv:
-    - name: L1_RPC_URL
-      value: "http://ethereum:8545"

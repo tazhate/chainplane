@@ -179,7 +179,8 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "matterlabs/external-node:v34.4.0",
 	},
 	chainsv1alpha2.ChainLinea: {
-		"": "",
+		"":     "ethereum/client-go:v1.17.11",
+		"maru": "consensys/maru:2.1.0-20261202-424250e",
 	},
 	chainsv1alpha2.ChainLisk: {
 		"":        "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0",
