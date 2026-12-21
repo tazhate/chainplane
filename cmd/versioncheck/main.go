@@ -44,13 +44,22 @@ import (
 
 func main() {
 	var (
-		update      = flag.Bool("update", false, "write updated versions to versions_gen.go")
+		update      = flag.Bool("update", false, "write updated versions to versions_gen.go and README.md")
 		filterChain = flag.String("chain", "", "check only this chain (e.g. bitcoin)")
 		concurrency = flag.Int("concurrency", 10, "parallel registry requests")
 		timeout     = flag.Duration("timeout", 3*time.Minute, "per-chain timeout, incl. Docker Hub rate-limit waits")
 		allowMajor  = flag.Bool("allow-major", false, "also apply major version bumps with --update")
+		readmeOnly  = flag.Bool("readme", false,
+			"only rewrite the README image tables from versions_gen.go, without registry checks")
 	)
 	flag.Parse()
+
+	if *readmeOnly {
+		if err := updateReadme(); err != nil {
+			log.Fatalf("failed to update README.md: %v", err)
+		}
+		return
+	}
 
 	ctx := context.Background()
 
@@ -67,6 +76,9 @@ func main() {
 				log.Fatalf("failed to update versions_gen.go: %v", err)
 			}
 			fmt.Printf("\nUpdated %d image(s) in versions_gen.go\n", len(newer))
+		}
+		if err := updateReadme(); err != nil {
+			log.Fatalf("failed to update README.md: %v", err)
 		}
 	}
 

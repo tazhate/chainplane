@@ -176,27 +176,27 @@ Chains marked "none, set `spec.image`" have no usable public container image ups
 |-------|-------|----------|---------|
 | `bitcoin` | `lncm/bitcoind:v28.0` | 8332 | 600+ GiB |
 | `litecoin` | `uphold/litecoin-core:0.21` | 9332 | 150+ GiB |
-| `dash` | `dashpay/dashd:23.1.0` | 9998 | 50+ GiB |
-| `dogecoin` | `ruimarinho/dogecoin:1-alpine` | 22555 | 100+ GiB |
-| `rootstock` | `rsksmart/rskj:ARROWHEAD-6.4.0` | 4444 | 100+ GiB |
+| `dash` | `dashpay/dashd:23.1.10` | 9998 | 50+ GiB |
+| `dogecoin` | `fiftysix/dogecoin-core:1.14.9` | 22555 | 100+ GiB |
+| `rootstock` | `rsksmart/rskj:ARROWHEAD-6.5.1` | 4444 | 100+ GiB |
 | `ethereum-classic` | `etclabscore/core-geth:v1.12.23` | 8545 | 100+ GiB |
 
 ### Ethereum
 
 | Chain | Default Client | Image | RPC Port |
 |-------|---------------|-------|----------|
-| `ethereum` | nethermind | `nethermind/nethermind:2.0.0` | 8545 |
-| `ethereum-archive` | nethermind | `nethermind/nethermind:1.36.1` | 8545 |
-| `ethereum-beacon` | lighthouse | `sigp/lighthouse:v8.0.0` | 5052 |
+| `ethereum` | nethermind | `nethermind/nethermind:2.3.0` | 8545 |
+| `ethereum-archive` | nethermind | `nethermind/nethermind:2.3.0` | 8545 |
+| `ethereum-beacon` | lighthouse | `sigp/lighthouse:v8.3.3` | 5052 |
 
-Ethereum supports multiple clients via `spec.client`:
+Ethereum supports multiple clients via `spec.client`, nethermind by default:
 
-| Client | Image |
-|--------|-------|
-| `nethermind` (default) | `nethermind/nethermind:1.36.1` |
-| `geth` | `ethereum/client-go:v1.17.1` |
-| `reth` | `ghcr.io/paradigmxyz/reth:v1.3.10` |
-| `erigon` | `erigontech/erigon:v3.0.5` |
+| Chain | Client | Image |
+|-------|--------|-------|
+| `ethereum` | nethermind | `nethermind/nethermind:2.3.0` |
+| `ethereum` | geth | `ethereum/client-go:v1.17.11` |
+| `ethereum` | reth | `ghcr.io/paradigmxyz/reth:v1.11.4` |
+| `ethereum` | erigon | `erigontech/erigon:v2.61.3` |
 
 ### EVM — OP Stack L2
 
@@ -217,34 +217,34 @@ their own geth forks with `--config /config/config.toml`.
 
 | Chain | Image | RPC Port |
 |-------|-------|----------|
-| `optimism` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` + datadir from `spec.snapshot` (see above) | 8545 |
-| `base` | `ghcr.io/base/node:v1.4.2` | 8545 |
-| `arbitrum` | `offchainlabs/nitro-node:v3.9.7` | 8547 |
-| `blast` | `blastio/blast-geth:mainnet-v1.7.0` | 8545 |
-| `mode` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
-| `zora` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
-| `taiko` | `taikoxyz/taiko-geth:v1.8.0` | 8545 |
-| `worldchain` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
-| `unichain` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
-| `soneium` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
+| `optimism` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` + datadir from `spec.snapshot` (see above) | 8545 |
+| `base` | `ghcr.io/base/node:v1.7.0` | 8545 |
+| `arbitrum` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
+| `blast` | `blastio/blast-geth:mainnet-v1.8.0` | 8545 |
+| `mode` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
+| `zora` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
+| `taiko` | `us-docker.pkg.dev/evmchain/images/taiko-geth:v2.9.0` | 8545 |
+| `worldchain` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
+| `unichain` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
+| `soneium` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `swell` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `superseed` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0`, frozen, network shut down | 8545 |
-| `ink` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
-| `bob` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
+| `ink` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
+| `bob` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `boba-eth` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `kroma` | none, network shut down 2025-06-30 | 8545 |
 | `lisk` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0`, frozen, network shut down | 8545 |
-| `fraxtal` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
+| `fraxtal` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `celo` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `manta-pacific` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
-| `morph` | `ghcr.io/morphprotocol/node:v0.3.0` | 8545 |
-| `metis` | `metisprotocol/l2geth:v1.4.2` | 8545 |
-| `opbnb` | `ghcr.io/bnb-chain/op-geth:v0.5.2` | 8545 |
+| `morph` | `ghcr.io/morph-l2/node:0.5.7` | 8545 |
+| `metis` | `metisdao/l2geth:v0.3.13` | 8545 |
+| `opbnb` | `ghcr.io/bnb-chain/op-geth:v0.5.11` | 8545 |
 | `hemi` | none, set `spec.image` ([#35](https://github.com/tazhate/chainplane/issues/35)) | 8545 |
-| `plume` | `offchainlabs/nitro-node:v3.11.4-7d5ac27` | 8547 |
-| `everclear` | `offchainlabs/nitro-node:v3.6.0` | 8547 |
-| `playnance` | `offchainlabs/nitro-node:v3.6.0` | 8547 |
-| `gravity-alpha` | `offchainlabs/nitro-node:v3.11.4-7d5ac27` | 8547 |
+| `plume` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
+| `everclear` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
+| `playnance` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
+| `gravity-alpha` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
 | `doma` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `katana` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `goat` | `ghcr.io/goatnetwork/goat-geth:v0.4.2` | 8545 |
@@ -276,36 +276,36 @@ probes use the healthcheck port 3081.
 | Chain | Image | RPC Port |
 |-------|-------|----------|
 | `polygon` | `ghcr.io/0xpolygon/bor:v2.13.0` | 8545 |
-| `polygon-zkevm` | `0xpolygonhermez/zkevm-node:v0.7.0` | 8545 |
-| `gnosis` | `nethermind/nethermind:1.36.1` | 8545 |
-| `gnosis-beacon` | `sigp/lighthouse:v6.0.1` | 5052 |
+| `polygon-zkevm` | `ghcr.io/0xpolygon/cdk-erigon:v2.64.2` | 8545 |
+| `gnosis` | `nethermind/nethermind:1.39.3` | 8545 |
+| `gnosis-beacon` | `sigp/lighthouse:v8.3.3` | 5052 |
 | `mantle` | none, set `spec.image` ([#35](https://github.com/tazhate/chainplane/issues/35)) | 8545 |
 | `linea` | none, set `spec.image` ([#30](https://github.com/tazhate/chainplane/issues/30)) | 8545 |
-| `scroll` | `scrolltech/l2geth:scroll-v5.9.0` | 8545 |
+| `scroll` | `scrolltech/l2geth:scroll-v5.10.12` | 8545 |
 | `cronos` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `ronin` | none, set `spec.image` ([#29](https://github.com/tazhate/chainplane/issues/29)) | 8545 |
 | `fuse` | `fusenet/node:nethermind-v1.36.2` | 8545 |
-| `core` | `coredao/core-chain:v1.0.22` | 8545 |
+| `core` | `ghcr.io/coredao-org/core-chain:1.0.27` | 8545 |
 | `wemix` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8588 |
 | `immutable-zkevm` | `ghcr.io/immutable/immutable-geth/immutable-geth:v1.0.0-beta.17` | 8545 |
 | `aurora` | none, set `spec.image` ([#31](https://github.com/tazhate/chainplane/issues/31)) | 8545 |
 | `telos` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
-| `thundercore` | `thundercore/thunder:r4.1.3` | 8545 |
+| `thundercore` | `thundercore/thunder:r4.3.8` | 8545 |
 | `klaytn` (Kaia) | `kaiachain/kaia:v2.2.2` | 8551 |
-| `viction` | `buildonviction/node:v2.5.1` | 8545 |
-| `haqq` | `alhaqq/haqq:v1.8.1` | 8545 |
-| `hashkey` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
+| `viction` | `buildonviction/node:v2.6.2` | 8545 |
+| `haqq` | `alhaqq/haqq:v1.9.5` | 8545 |
+| `hashkey` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `shibarium` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `bittorrent` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `sonic` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 18545 |
-| `moonbeam` | `moonbeamfoundation/moonbeam:v0.39.1` | 9933 |
-| `moonriver` | `moonbeamfoundation/moonbeam:v0.39.1` | 9933 |
-| `berachain` | `ghcr.io/berachain/beacon-kit:v1.4.1` | 26657 |
+| `moonbeam` | `moonbeamfoundation/moonbeam:v0.52.3` | 9933 |
+| `moonriver` | `moonbeamfoundation/moonbeam:v0.52.3` | 9933 |
+| `berachain` | `ghcr.io/berachain/beacon-kit:v1.5.2` | 26657 |
 | `hyperliquid` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 3001 |
 | `monad` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `megaeth` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
-| `plasma` | `plasma-next/node:v0.1.0` | 8545 |
-| `moca` | `ghcr.io/mocachain/mocad:v1.4.1` | 8545 |
+| `plasma` | `ghcr.io/plasmalaboratories/plasma-consensus-public:0.15.0` | 8545 |
+| `moca` | `ghcr.io/mocachain/mocad:v1.5.1` | 8545 |
 
 ### Cosmos SDK
 
@@ -314,35 +314,35 @@ All Cosmos chains use `--home /data` for snapshot compatibility.
 | Chain | Image | RPC Port |
 |-------|-------|----------|
 | `cosmos` | `ghcr.io/cosmos/gaia:v28.3.1` | 26657 |
-| `osmosis` | `osmolabs/osmosis:31.0.3` | 26657 |
-| `sei` | `seiprotocol/seid:v6.2.0` | 26657 |
-| `axelar` | `axelarnet/axelar-core:v1.3.4` | 26657 |
-| `kava` | `kava-labs/kava:v0.26.2` | 26657 |
+| `osmosis` | `osmolabs/osmosis:31.1.0` | 26657 |
+| `sei` | `ghcr.io/sei-protocol/sei:v6.8.0` | 26657 |
+| `axelar` | `axelarnet/axelar-core:v1.6.3` | 26657 |
+| `kava` | `kava/kava:v0.28.2-goleveldb` | 26657 |
 | `evmos` | none, chain halted 2026-05-18 (proposal #331) | 26657 |
-| `dymension` | `dymensionxyz/dymd:v3.1.0` | 26657 |
-| `mezo` | `mezo/mezod:v2.0.1` | 26657 |
-| `moca` | `ghcr.io/mocachain/mocad:v1.4.1` | 26657 |
+| `dymension` | `ghcr.io/dymensionxyz/dymension:4.0.4` | 26657 |
+| `mezo` | `mezo/mezod:v13.0.4` | 26657 |
+| `moca` | `ghcr.io/mocachain/mocad:v1.5.1` | 26657 |
 | `harmony` | `harmonyone/harmony:v2026.1.3` | 9500 |
 
 ### Other chains
 
 | Chain | Image | RPC Port | Notes |
 |-------|-------|----------|-------|
-| `solana` | `solanalabs/agave:v2.1.0` | 8899 | |
-| `bsc` | `ghcr.io/bnb-chain/bsc:1.6.7` | 8545 | |
-| `avalanche` | `avaplatform/avalanchego:v1.14.1` | 9650 | |
-| `ton` | `ghcr.io/ton-blockchain/ton:v2026.08-amd64` | 30003 | custom UDP ADNL NodePort |
-| `tron` | `tronprotocol/java-tron:GreatVoyage-v4.8.1` | 8090 | JDK 11 recommended |
-| `near` | `nearprotocol/nearcore:2.10.7` | 3030 | state sync via GCS |
-| `xrp` | `xrpllabsofficial/xrpld:3.1.2` | 5005 | |
+| `solana` | `anzaxyz/agave:v3.1.14` | 8899 | |
+| `bsc` | `ghcr.io/bnb-chain/bsc:1.8.3` | 8545 | |
+| `avalanche` | `avaplatform/avalanchego:v1.15.4` | 9650 | |
+| `ton` | `ghcr.io/ton-blockchain/ton:v2026.11-amd64` | 30003 | custom UDP ADNL NodePort |
+| `tron` | `tronprotocol/java-tron:GreatVoyage-v4.8.2` | 8090 | JDK 11 recommended |
+| `near` | `nearprotocol/nearcore:2.15.3` | 3030 | state sync via GCS |
+| `xrp` | `xrpllabsofficial/xrpld:3.3.0` | 5005 | |
 | `stellar` | `stellar/stellar-core:29.0.0-3589.4eb833373.noble` | 11626 | |
-| `cardano` | `ghcr.io/intersectmbo/cardano-node:11.1.3` | 12798 | |
-| `sui` | `mysten/sui-node:v1.39.2` | 9000 | |
+| `cardano` | `ghcr.io/intersectmbo/cardano-node:11.3.0` | 12798 | |
+| `sui` | `mysten/sui-node:mainnet-v1.86.1` | 9000 | |
 | `aptos` | `aptoslabs/validator:aptos-node-v1.48.7-hotfix` | 8080 | |
-| `polkadot` | `parity/polkadot:v1.16.2` | 9944 | |
-| `kusama` | `parity/polkadot:v1.15.1` | 9944 | |
-| `starknet` | `nethermindeth/juno:v0.12.5` | 6060 | uses Juno client |
-| `filecoin` | `filecoin/lotus:v1.35.0` | 1234 | |
+| `polkadot` | `parity/polkadot:v1.27.0` | 9944 | |
+| `kusama` | `parity/polkadot:v1.27.0` | 9944 | |
+| `starknet` | `nethermindeth/juno:v0.16.8` | 6060 | uses Juno client |
+| `filecoin` | `filecoin/lotus:v1.39.2` | 1234 | |
 | `fantom` | none, Opera shut down 2026-06-30 | 18545 | |
 
 ## CRD Reference
