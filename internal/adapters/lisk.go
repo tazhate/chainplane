@@ -37,11 +37,14 @@ type liskAdapter struct {
 // --------------------------------------------------------------------------
 
 func init() {
-	Register(chainsv1alpha2.ChainLisk, &liskAdapter{
-		opRethProtocolAdapter: newOpRethProtocolAdapter(
-			chainsv1alpha2.ChainLisk, "lisk", "lisk-mainnet", "https://rpc.api.lisk.com",
-		),
-	})
+	// Lisk was shut down and removed from the superchain registry on
+	// 2026-11-17 (superchain-registry #1416); op-reth dropped it after v2.9,
+	// so the images stay on op-reth v2.5.0 and op-node v1.19.8.
+	base := newOpRethProtocolAdapter(
+		chainsv1alpha2.ChainLisk, "lisk", "lisk-mainnet", "https://rpc.api.lisk.com",
+	)
+	base.sunset = true
+	Register(chainsv1alpha2.ChainLisk, &liskAdapter{opRethProtocolAdapter: base})
 }
 
 // --------------------------------------------------------------------------

@@ -37,11 +37,9 @@ import (
 	"fmt"
 
 	"k8s.io/apimachinery/pkg/api/resource"
-	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/util/validation/field"
 	ctrl "sigs.k8s.io/controller-runtime"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
-	"sigs.k8s.io/controller-runtime/pkg/webhook"
 	"sigs.k8s.io/controller-runtime/pkg/webhook/admission"
 )
 
@@ -197,13 +195,12 @@ type DefaultImageFunc func(chain Chain, client string) string
 // SetupWebhookWithManager registers the validating webhook with the controller
 // manager. defaultImage may be nil, which skips the image-required check.
 func (r *ChainInstance) SetupWebhookWithManager(mgr ctrl.Manager, defaultImage DefaultImageFunc) error {
-	return ctrl.NewWebhookManagedBy(mgr).
-		For(r).
+	return ctrl.NewWebhookManagedBy(mgr, r).
 		WithValidator(&ChainInstanceValidator{DefaultImage: defaultImage}).
 		Complete()
 }
 
-// ChainInstanceValidator implements webhook.CustomValidator for ChainInstance.
+// ChainInstanceValidator implements admission.Validator for ChainInstance.
 // It holds a func field, so it is excluded from deepcopy generation.
 // +kubebuilder:object:generate=false
 // +kubebuilder:webhook:path=/validate-chains-chainplane-io-v1alpha2-chaininstance,mutating=false,failurePolicy=fail,sideEffects=None,groups=chains.chainplane.io,resources=chaininstances,verbs=create;update,versions=v1alpha2,name=vchaininstance.kb.io,admissionReviewVersions=v1
@@ -213,14 +210,10 @@ type ChainInstanceValidator struct {
 	DefaultImage DefaultImageFunc
 }
 
-var _ webhook.CustomValidator = &ChainInstanceValidator{}
+var _ admission.Validator[*ChainInstance] = &ChainInstanceValidator{}
 
 // ValidateCreate validates a new ChainInstance resource.
-func (v *ChainInstanceValidator) ValidateCreate(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	node, ok := obj.(*ChainInstance)
-	if !ok {
-		return nil, fmt.Errorf("expected a ChainInstance object but got %T", obj)
-	}
+func (v *ChainInstanceValidator) ValidateCreate(_ context.Context, node *ChainInstance) (admission.Warnings, error) {
 	webhookLog.Info("validate create", "name", node.Name)
 	warnings, err := validateChainInstanceSpec(node)
 	if err != nil {
@@ -234,15 +227,7 @@ func (v *ChainInstanceValidator) ValidateCreate(_ context.Context, obj runtime.O
 
 // ValidateUpdate validates an update to an existing ChainInstance resource.
 // Chain and network fields are immutable.
-func (v *ChainInstanceValidator) ValidateUpdate(_ context.Context, oldObj, newObj runtime.Object) (admission.Warnings, error) {
-	oldNode, ok := oldObj.(*ChainInstance)
-	if !ok {
-		return nil, fmt.Errorf("expected a ChainInstance object but got %T", oldObj)
-	}
-	newNode, ok := newObj.(*ChainInstance)
-	if !ok {
-		return nil, fmt.Errorf("expected a ChainInstance object but got %T", newObj)
-	}
+func (v *ChainInstanceValidator) ValidateUpdate(_ context.Context, oldNode, newNode *ChainInstance) (admission.Warnings, error) {
 	webhookLog.Info("validate update", "name", newNode.Name)
 
 	var allErrs field.ErrorList
@@ -296,11 +281,7 @@ func (v *ChainInstanceValidator) validateImage(node *ChainInstance) *field.Error
 }
 
 // ValidateDelete validates deletion of a ChainInstance (always permitted).
-func (v *ChainInstanceValidator) ValidateDelete(_ context.Context, obj runtime.Object) (admission.Warnings, error) {
-	node, ok := obj.(*ChainInstance)
-	if !ok {
-		return nil, fmt.Errorf("expected a ChainInstance object but got %T", obj)
-	}
+func (v *ChainInstanceValidator) ValidateDelete(_ context.Context, node *ChainInstance) (admission.Warnings, error) {
 	webhookLog.Info("validate delete", "name", node.Name)
 	return nil, nil
 }

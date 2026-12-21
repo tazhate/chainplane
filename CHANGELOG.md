@@ -10,6 +10,27 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+### Changed
+
+- Go 1.27, k8s.io/* v0.37.4, controller-runtime v0.25.3. The ChainInstance
+  webhook uses the typed `admission.Validator[*ChainInstance]`.
+- controller-gen v0.23.0, kustomize v5.8.3, golangci-lint v2.16.0. The CRDs
+  pick up the new core/v1 fields from Kubernetes 1.37.
+- Default images: 57 minor and patch bumps from versioncheck, among them
+  op-reth v2.12.0 and op-node v1.22.0 for OP Stack, nitro v3.13.0, geth
+  v1.17.11, nethermind 2.3.0 and polkadot v1.27.0. Each changed image
+  passed a chainsmoke level 0 check and ran under level 1.
+- polygon: `0xpolygon/bor` is gone from Docker Hub; the default image is
+  now `ghcr.io/0xpolygon/bor:v2.13.0`.
+- lisk and superseed shut down and left the superchain registry on
+  2026-11-17. op-reth dropped them after v2.9, so both stay frozen on
+  op-reth v2.5.0 and op-node v1.19.8, and versioncheck skips them.
+
+### Not changed
+
+- haqq stays on v1.9.5: the `alhaqq/haqq:v1.10.0` image lacks
+  `libwasmvm.x86_64.so` and `haqqd` does not start.
+
 ## [0.5.0] - 2026-10-02
 
 A smoke-test pass over every chain (new `cmd/chainsmoke`) showed that many

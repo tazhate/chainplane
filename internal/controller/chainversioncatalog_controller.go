@@ -82,6 +82,16 @@ func (r *ChainVersionCatalogReconciler) Reconcile(ctx context.Context, req ctrl.
 	}
 
 	policy := vp.VersionPolicy()
+	if policy.Repository == "" {
+		// An empty policy means the chain's images are frozen on purpose,
+		// for example a shut-down network: there is no registry to poll.
+		setReachableCondition(catalog, metav1.ConditionFalse, "VersionTrackingDisabled",
+			"chain "+string(catalog.Spec.Chain)+" has frozen images and no version policy")
+		if err := r.Status().Update(ctx, catalog); err != nil {
+			return ctrl.Result{}, err
+		}
+		return ctrl.Result{}, nil
+	}
 
 	regClient, err := registry.NewClient(policy.Registry)
 	if err != nil {

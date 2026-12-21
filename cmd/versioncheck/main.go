@@ -117,7 +117,10 @@ func checkVersions(
 		if filterChain != "" && string(chain) != filterChain {
 			continue
 		}
-		items = append(items, workItem{chain: chain, policy: vp.VersionPolicy()})
+		// An empty policy means the chain's images are frozen on purpose.
+		if policy := vp.VersionPolicy(); policy.Repository != "" {
+			items = append(items, workItem{chain: chain, policy: policy})
+		}
 		if cp, ok := adapter.(adapters.ClientVersionProvider); ok {
 			for client, policy := range cp.ClientVersionPolicies() {
 				items = append(items, workItem{chain: chain, client: client, policy: policy})

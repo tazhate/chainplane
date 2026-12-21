@@ -1,5 +1,5 @@
 # Build the manager binary
-FROM docker.io/golang:1.26-alpine AS builder
+FROM docker.io/golang:1.27-alpine AS builder
 ARG TARGETOS
 ARG TARGETARCH
 # VERSION pins the default snapshot-restore image tag baked into the binary

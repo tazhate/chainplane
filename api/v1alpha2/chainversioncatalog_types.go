@@ -83,5 +83,5 @@ type ChainVersionCatalogList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&ChainVersionCatalog{}, &ChainVersionCatalogList{})
+	registerTypes(&ChainVersionCatalog{}, &ChainVersionCatalogList{})
 }
