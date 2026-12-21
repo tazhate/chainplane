@@ -10,6 +10,11 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-22
+
+Fourteen chains that needed your own image now start on a default one: eight
+OP Stack chains, aurora, and five chains on images built in this repository.
+
 ### Upgrade notes
 
 - **ronin, zircuit, doma, katana, mantle, celo, boba-eth, hemi** ignore the
@@ -363,6 +368,7 @@ Initial OSS release.
 - **CI workflows** for unit tests, golangci-lint, Helm validation and
   tag-driven releases.
 
-[Unreleased]: https://github.com/tazhate/chainplane/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/tazhate/chainplane/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/tazhate/chainplane/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/tazhate/chainplane/compare/v0.5.0...v0.6.0
 [0.1.0]: https://github.com/tazhate/chainplane/releases/tag/v0.1.0
