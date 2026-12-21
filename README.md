@@ -280,7 +280,7 @@ probes use the healthcheck port 3081.
 | `gnosis` | `nethermind/nethermind:2.3.0` | 8545 |
 | `gnosis-beacon` | `sigp/lighthouse:v8.3.3` | 5052 |
 | `mantle` | none, set `spec.image` ([#35](https://github.com/tazhate/chainplane/issues/35)) | 8545 |
-| `linea` | none, set `spec.image` ([#30](https://github.com/tazhate/chainplane/issues/30)) | 8545 |
+| `linea` | `ethereum/client-go:v1.17.11` with a Maru consensus sidecar | 8545 |
 | `scroll` | `scrolltech/l2geth:scroll-v5.10.12` | 8545 |
 | `cronos` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `ronin` | none, set `spec.image` ([#29](https://github.com/tazhate/chainplane/issues/29)) | 8545 |

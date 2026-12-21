@@ -12,6 +12,12 @@ release until the API is promoted to `v1beta1`.
 
 ### Added
 
+- linea has a default image again: upstream geth on the pinned Linea
+  genesis (`--override.genesis`) with a Maru consensus sidecar, as in the
+  linea-mainnet compose of Consensys/linea-monorepo. versioncheck tracks
+  `ethereum/client-go` and `consensys/maru`. The geth container writes the
+  engine API secret to `/data/jwt.hex` with mode 0644, because Maru runs
+  as UID 1000 and cannot read the secret geth would create itself.
 - `versioncheck -update` also rewrites the README image tables from
   `versions_gen.go`, and `versioncheck -readme` does only that, without
   registry checks. A test fails when a README row names an image other
