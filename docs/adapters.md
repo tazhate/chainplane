@@ -18,7 +18,7 @@ This document describes every blockchain adapter supported by the operator, incl
 | Dash | dashd | `dashpay/dashd:23.1.0` | 9998 | - | RPC auth via env vars |
 | Litecoin | litecoind | `uphold/litecoin-core:0.21` | 9332 | - | RPC auth via env vars, custom LITECOIN_DATA env |
 | NEAR | nearcore | `nearprotocol/nearcore:2.10.7` | 3030 | - | HTTP health probe, startup probe (4h) |
-| Polygon | bor | `0xpolygon/bor:2.6.3` | 8545 | 8546 | HostPort P2P, Heimdall sidecar |
+| Polygon | bor | `ghcr.io/0xpolygon/bor:v2.13.0` | 8545 | 8546 | HostPort P2P, Heimdall sidecar |
 | Stellar | stellar-core | `stellar/stellar-core:29.0.0-3589.4eb833373.noble` | 11626 (HTTP) | - | Watcher mode, fast catchup |
 | Sui | sui-node | `mysten/sui-node:mainnet` | 9000 | - | Init container (formal snapshot), startup probe (1h) |
 | XRP | rippled | `xrpllabsofficial/xrpld:3.1.2` | 5005 (HTTP) | 6006 (WS) | Syncs from current ledger tip (`--net`) |
@@ -367,7 +367,7 @@ This document describes every blockchain adapter supported by the operator, incl
 ### Polygon (Bor)
 
 **Supported clients:** Bor
-**Default image:** `0xpolygon/bor:2.6.3`
+**Default image:** `ghcr.io/0xpolygon/bor:v2.13.0`
 **Config file:** `config.toml`
 
 **Ports:**

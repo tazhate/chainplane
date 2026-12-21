@@ -233,10 +233,17 @@ func TestNoUpstreamOpGethDefaults(t *testing.T) {
 	}
 }
 
+// sunsetOpRethChains are shut down and frozen on their last working images,
+// see TestSunsetOpRethChainsAreFrozen.
+var sunsetOpRethChains = []chainsv1alpha2.Chain{chainsv1alpha2.ChainLisk, chainsv1alpha2.ChainSuperseed}
+
 // TestOpRethVersionPolicies checks that versioncheck tracks the pinned
 // op-reth and op-node repositories, so it never writes a foreign tag.
 func TestOpRethVersionPolicies(t *testing.T) {
 	for chain := range opRethChains {
+		if slices.Contains(sunsetOpRethChains, chain) {
+			continue
+		}
 		adapter := adapters.MustGet(chain)
 		policy := adapter.(adapters.VersionProvider).VersionPolicy()
 		repo := policy.Registry + "/" + policy.Repository + ":"
@@ -313,6 +320,24 @@ func TestOpNodeIsNotAClient(t *testing.T) {
 	for _, c := range pod.Spec.Containers {
 		if c.Name == controller.MainContainerName && !strings.Contains(c.Image, "/op-reth:") {
 			t.Errorf("spec.client op-node renders main image %q", c.Image)
+		}
+	}
+}
+
+// TestSunsetOpRethChainsAreFrozen checks that shut-down OP Stack chains
+// expose no version policy, so versioncheck never moves them to an op-reth
+// or op-node release that no longer knows their --chain and --network.
+func TestSunsetOpRethChainsAreFrozen(t *testing.T) {
+	for _, chain := range sunsetOpRethChains {
+		adapter, ok := adapters.Get(chain)
+		if !ok {
+			t.Fatalf("%s: adapter not registered", chain)
+		}
+		if p := adapter.(adapters.VersionProvider).VersionPolicy(); p.Repository != "" {
+			t.Errorf("%s: VersionPolicy tracks %q, want empty", chain, p.Repository)
+		}
+		if cp := adapter.(adapters.ClientVersionProvider).ClientVersionPolicies(); len(cp) != 0 {
+			t.Errorf("%s: ClientVersionPolicies = %v, want none", chain, cp)
 		}
 	}
 }

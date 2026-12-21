@@ -75,6 +75,11 @@ type opRethProtocolAdapter struct {
 	// sequencerURL receives eth_sendRawTransaction, as the node does not
 	// gossip transactions.
 	sequencerURL string
+	// sunset marks a chain that was shut down and dropped from the
+	// superchain registry. Newer op-reth and op-node releases no longer know
+	// its --chain and --network, so the pinned images are frozen at the last
+	// release that does and versioncheck leaves them alone.
+	sunset bool
 }
 
 func newOpRethProtocolAdapter(chain chainsv1alpha2.Chain, rethChain, nodeNetwork, sequencerURL string) opRethProtocolAdapter {
@@ -214,8 +219,11 @@ func l1Env(extra []corev1.EnvVar, rpcName, beaconName, prefix string) []corev1.E
 }
 
 // VersionPolicy tracks op-reth. ClientVersionPolicies tracks the op-node
-// sidecar under the opNodeClient key.
+// sidecar under the opNodeClient key. Sunset chains track nothing.
 func (b opRethProtocolAdapter) VersionPolicy() ChainVersionPolicy {
+	if b.sunset {
+		return ChainVersionPolicy{}
+	}
 	return ChainVersionPolicy{
 		Registry:   "us-docker.pkg.dev",
 		Repository: "oplabs-tools-artifacts/images/op-reth",
@@ -224,6 +232,9 @@ func (b opRethProtocolAdapter) VersionPolicy() ChainVersionPolicy {
 }
 
 func (b opRethProtocolAdapter) ClientVersionPolicies() map[string]ChainVersionPolicy {
+	if b.sunset {
+		return nil
+	}
 	return map[string]ChainVersionPolicy{
 		opNodeClient: {
 			Registry:   "us-docker.pkg.dev",

@@ -228,12 +228,12 @@ their own geth forks with `--config /config/config.toml`.
 | `unichain` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
 | `soneium` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
 | `swell` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
-| `superseed` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
+| `superseed` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0`, frozen, network shut down | 8545 |
 | `ink` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
 | `bob` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
 | `boba-eth` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `kroma` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
-| `lisk` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
+| `lisk` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0`, frozen, network shut down | 8545 |
 | `fraxtal` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0` | 8545 |
 | `celo` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `manta-pacific` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
@@ -275,7 +275,7 @@ probes use the healthcheck port 3081.
 
 | Chain | Image | RPC Port |
 |-------|-------|----------|
-| `polygon` | `0xpolygon/bor:2.6.3` | 8545 |
+| `polygon` | `ghcr.io/0xpolygon/bor:v2.13.0` | 8545 |
 | `polygon-zkevm` | `0xpolygonhermez/zkevm-node:v0.7.0` | 8545 |
 | `gnosis` | `nethermind/nethermind:1.36.1` | 8545 |
 | `gnosis-beacon` | `sigp/lighthouse:v6.0.1` | 5052 |

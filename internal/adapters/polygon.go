@@ -139,8 +139,8 @@ func (a *polygonAdapter) DefaultResources() ResourceDefaults {
 
 func (a *polygonAdapter) VersionPolicy() ChainVersionPolicy {
 	return ChainVersionPolicy{
-		Registry:   "docker.io",
+		Registry:   "ghcr.io",
 		Repository: "0xpolygon/bor",
-		TagPattern: `^\d+\.\d+\.\d+$`,
+		TagPattern: `^v\d+\.\d+\.\d+$`,
 	}
 }
