@@ -1,0 +1,52 @@
+{
+  "genesis": {
+    "l1": {
+      "hash": "0xab2deb62e1bacf4e234208601c4c034a0de49c94f5b876d8d52ae7fdbeda4140",
+      "number": 23370916
+    },
+    "l2": {
+      "hash": "0x37917bf6eee4e0a64a15fd666b477d89030742a3912a69159caa6d9e12731e44",
+      "number": 0
+    },
+    "l2_time": 1757968751,
+    "system_config": {
+      "batcherAddr": "0xb62b97fa3f499dfd858e9b826fb26e6456e0b180",
+      "overhead": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "scalar": "0x010000000000000000000000000000000000000000000000000c5fc500000558",
+      "gasLimit": 30000000,
+      "eip1559Params": "0x0000000000000000",
+      "operatorFeeParams": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "block_time": 2,
+  "max_sequencer_drift": 600,
+  "seq_window_size": 3600,
+  "channel_timeout": 300,
+  "l1_chain_id": 1,
+  "l2_chain_id": 97477,
+  "regolith_time": 0,
+  "canyon_time": 0,
+  "delta_time": 0,
+  "ecotone_time": 0,
+  "fjord_time": 0,
+  "granite_time": 0,
+  "holocene_time": 0,
+  "isthmus_time": 0,
+  "batch_inbox_address": "0x0067431dec3841e994040d1684a0d2b8356c7ec7",
+  "deposit_contract_address": "0x14ea6add7fa61001bd2e38100bfdf2cd710e44d9",
+  "l1_system_config_address": "0xc5a1385705ccf92b48a4796117196503af569960",
+  "protocol_versions_address": "0x87692b8741ba36e2d7f7942c418829a305b3eff2",
+  "chain_op_config": {
+    "eip1559Elasticity": 6,
+    "eip1559Denominator": 50,
+    "eip1559DenominatorCanyon": 250
+  },
+  "jovian_time": 1769065201,
+  "karst_time": 1787673601,
+  "alt_da": {
+    "da_challenge_contract_address": "0x0000000000000000000000000000000000000000",
+    "da_commitment_type": "GenericCommitment",
+    "da_challenge_window": 160,
+    "da_resolve_window": 160
+  }
+}

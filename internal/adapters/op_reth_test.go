@@ -225,7 +225,8 @@ func TestNoUpstreamOpGethDefaults(t *testing.T) {
 				t.Errorf("%s/%q defaults to upstream op-geth %s", chain, client, img)
 			}
 			if strings.Contains(img, "oplabs-tools-artifacts/images/op-reth:") {
-				if _, ok := opRethChains[chain]; !ok {
+				// boba-eth brings its own genesis, see opstack_node_test.go.
+				if _, ok := opRethChains[chain]; !ok && chain != chainsv1alpha2.ChainBobaEth {
 					t.Errorf("%s runs op-reth but is not in opRethChains", chain)
 				}
 			}

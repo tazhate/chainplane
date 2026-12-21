@@ -105,6 +105,8 @@ helm install chainplane ./charts/chainplane
 | `snapshot.restoreImage.tag` | snapshot-restore image tag (defaults to v-prefixed appVersion) | `""` |
 | `snapshot.minio.endpoint` | MinIO API endpoint | `""` |
 | `snapshot.minio.existingSecret` | Secret with `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY` | `""` |
+| `snapshot.gcs.billingProject` | Google Cloud project billed for requester-pays snapshots (ronin, zircuit, doma). Works without `snapshot.enabled` | `""` |
+| `snapshot.gcs.credentialsSecret` | Secret in the ChainInstance namespace with the service account key under `credentials.json` | `""` |
 
 ### Network Policy
 

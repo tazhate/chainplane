@@ -157,6 +157,16 @@ snapshot:
     accessKey: ""
     # -- MinIO secret key (plain text). Use existingSecret in production.
     secretKey: ""
+  # Requester-pays GCS snapshots published by Conduit. ronin, zircuit and doma
+  # cannot start without one. These settings do not depend on snapshot.enabled.
+  gcs:
+    # -- Google Cloud project billed for the download. Its egress is charged to you.
+    billingProject: ""
+    # -- Secret with the service account key under "credentials.json". Create it
+    # in every namespace that runs such a ChainInstance. The account needs
+    # roles/serviceusage.serviceUsageConsumer on billingProject. Leave empty to
+    # use the credentials of the node pod (Workload Identity).
+    credentialsSecret: ""
 
 # -- MinIO subchart values. Only used when minio.enabled=true.
 # See https://github.com/minio/minio/tree/master/helm/minio for all options.

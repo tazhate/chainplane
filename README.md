@@ -215,6 +215,15 @@ datadir with "launched without importing the pre-Bedrock state". The restored ar
 bucket `snapshots-optimism`) has to contain the op-reth datadir as `reth/`. blast and opbnb run
 their own geth forks with `--config /config/config.toml`.
 
+boba-eth, celo, doma, hemi, katana, mantle, ronin and zircuit bring their own client builds or
+rollup configs, and all but hemi start from a snapshot the chain's operator publishes: a new node
+downloads it in an init container, no MinIO needed. ronin, zircuit and doma are hosted by Conduit,
+whose snapshots sit in a requester-pays Google Cloud bucket. You pay for that egress, so the pod
+stops with an error until you set `snapshot.gcs.billingProject` (see
+[Snapshot Bootstrap](#snapshot-bootstrap)). doma keeps its data on Celestia: without
+`CELESTIA_RPC` and `CELESTIA_NAMESPACE` in `spec.extraEnv` its safe and finalized heads do not
+advance. hemi first downloads the whole Bitcoin chain and opens its RPC port after that.
+
 | Chain | Image | RPC Port |
 |-------|-------|----------|
 | `optimism` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` + datadir from `spec.snapshot` (see above) | 8545 |
@@ -227,28 +236,28 @@ their own geth forks with `--config /config/config.toml`.
 | `worldchain` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `unichain` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `soneium` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
-| `swell` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
+| `swell` | none, network shut down | 8545 |
 | `superseed` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0`, frozen, network shut down | 8545 |
 | `ink` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `bob` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
-| `boba-eth` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
+| `boba-eth` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `kroma` | none, network shut down 2025-06-30 | 8545 |
 | `lisk` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.5.0`, frozen, network shut down | 8545 |
 | `fraxtal` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
-| `celo` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
+| `celo` | `us-west1-docker.pkg.dev/devopsre/celo-blockchain-public/op-reth:celo-v1.0.11` | 8545 |
 | `manta-pacific` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `morph` | `ghcr.io/morph-l2/node:0.6.6` | 8545 |
 | `metis` | `metisdao/l2geth:v0.3.13` | 8545 |
 | `opbnb` | `ghcr.io/bnb-chain/op-geth:v0.5.11` | 8545 |
-| `hemi` | none, set `spec.image` ([#35](https://github.com/tazhate/chainplane/issues/35)) | 8545 |
+| `hemi` | `ghcr.io/hemilabs/op-geth:539f4e3` | 8545 |
 | `plume` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
 | `everclear` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
 | `playnance` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
 | `gravity-alpha` | `offchainlabs/nitro-node:v3.13.0-b72783f` | 8547 |
-| `doma` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
-| `katana` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
+| `doma` | `ghcr.io/conduitxyz/conduit-op-reth:v2.6.0`, needs `snapshot.gcs` (see above) | 8545 |
+| `katana` | `ghcr.io/conduitxyz/conduit-op-reth:v2.6.0` | 8545 |
 | `goat` | `ghcr.io/goatnetwork/goat-geth:v0.4.2` | 8545 |
-| `zircuit` | none, set `spec.image` ([#29](https://github.com/tazhate/chainplane/issues/29)) | 8545 |
+| `zircuit` | `ghcr.io/conduitxyz/conduit-op-reth:v2.6.0`, needs `snapshot.gcs` (see above) | 8545 |
 
 ### EVM — ZK Stack L2
 
@@ -279,11 +288,11 @@ probes use the healthcheck port 3081.
 | `polygon-zkevm` | `ghcr.io/0xpolygon/cdk-erigon:v2.64.2` | 8545 |
 | `gnosis` | `nethermind/nethermind:2.3.0` | 8545 |
 | `gnosis-beacon` | `sigp/lighthouse:v8.3.3` | 5052 |
-| `mantle` | none, set `spec.image` ([#35](https://github.com/tazhate/chainplane/issues/35)) | 8545 |
+| `mantle` | `mantlenetworkio/mantle-op-reth:mantle-v1.6.3` | 8545 |
 | `linea` | `ethereum/client-go:v1.17.11` with a Maru consensus sidecar | 8545 |
 | `scroll` | `scrolltech/l2geth:scroll-v5.10.12` | 8545 |
 | `cronos` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
-| `ronin` | none, set `spec.image` ([#29](https://github.com/tazhate/chainplane/issues/29)) | 8545 |
+| `ronin` | `ghcr.io/conduitxyz/conduit-op-reth:v2.6.0`, needs `snapshot.gcs` (see [Snapshot Bootstrap](#snapshot-bootstrap)) | 8545 |
 | `fuse` | `fusenet/node:nethermind-v1.36.2` | 8545 |
 | `core` | `ghcr.io/coredao-org/core-chain:1.0.27` | 8545 |
 | `wemix` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8588 |
@@ -439,6 +448,30 @@ Disable to sync from genesis:
 spec:
   snapshot:
     disabled: true
+```
+
+### Snapshots published by the chain
+
+These chains take the operator's own snapshot by default. `spec.snapshot.bucket` or `key` switches
+to your copy in MinIO, `disabled: true` skips the restore.
+
+| Chain | Source | Size, Dec 2026 |
+|-------|--------|----------------|
+| Mantle | weekly reth snapshot on S3, starts at block 87,370,342 | 55 GB compressed |
+| Boba | snapshots.boba.network | 41 GB compressed |
+| Katana | snapshots.katana-assets.network | 223 GB |
+| Celo | `celo-reth download`, `--archive` for `nodeType: archive` | |
+| Ronin, Zircuit, Doma | Conduit, requester-pays GCS bucket | |
+
+For the Conduit chains create a service account with `roles/serviceusage.serviceUsageConsumer` on
+your Google Cloud project, put its key in a Secret next to the ChainInstance and name both in the
+Helm values:
+
+```bash
+kubectl create secret generic gcs-snapshots --from-file=credentials.json=key.json
+helm upgrade chainplane charts/chainplane --reuse-values \
+  --set snapshot.gcs.billingProject=my-project \
+  --set snapshot.gcs.credentialsSecret=gcs-snapshots
 ```
 
 ## Ethereum Multi-Client Support

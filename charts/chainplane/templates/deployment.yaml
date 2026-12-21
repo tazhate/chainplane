@@ -98,8 +98,17 @@ spec:
             periodSeconds: 10
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
-          {{- if or .Values.extraEnv .Values.snapshot.enabled }}
+          {{- $gcs := .Values.snapshot.gcs }}
+          {{- if or .Values.extraEnv .Values.snapshot.enabled $gcs.billingProject $gcs.credentialsSecret }}
           env:
+            {{- with $gcs.billingProject }}
+            - name: SNAPSHOT_GCS_BILLING_PROJECT
+              value: {{ . | quote }}
+            {{- end }}
+            {{- with $gcs.credentialsSecret }}
+            - name: SNAPSHOT_GCS_CREDENTIALS_SECRET
+              value: {{ . | quote }}
+            {{- end }}
             {{- if .Values.snapshot.enabled }}
             - name: SNAPSHOT_RESTORE_IMAGE
               value: {{ include "chainplane.snapshotRestoreImage" . | quote }}

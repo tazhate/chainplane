@@ -130,6 +130,8 @@ spec:
 
 Snapshot bootstrap requires the `MINIO_ENDPOINT` environment variable to be set on the operator deployment. The operator adds an init container to the StatefulSet that downloads and extracts the snapshot before the node starts.
 
+mantle, boba-eth, katana, celo, ronin, zircuit and doma restore the snapshot their operator publishes and need no MinIO. For ronin, zircuit and doma set `snapshot.gcs` in the Helm values, see [Snapshots published by the chain](../README.md#snapshots-published-by-the-chain).
+
 **Example: Disable snapshot**
 ```yaml
 spec:

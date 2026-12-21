@@ -179,7 +179,7 @@ func RenderPodTemplate(
 		startup = sp.StartupProbe(node.Spec)
 	}
 
-	initContainers := snapshotInitContainers(node)
+	initContainers := snapshotInitContainers(node, adapter)
 	if icp, ok := adapter.(adapters.InitContainerProvider); ok {
 		initContainers = append(initContainers, icp.InitContainers(node.Spec)...)
 	}

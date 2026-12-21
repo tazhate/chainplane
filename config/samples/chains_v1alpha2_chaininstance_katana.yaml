@@ -12,15 +12,15 @@ spec:
   nodeGroup: heavy
   # Default image: see internal/adapters/versions_gen.go
   storage:
-    size: 100Gi
+    size: 500Gi
     storageClass: fast-ssd
   resources:
     requests:
       cpu: "2"
-      memory: 4Gi
+      memory: 16Gi
     limits:
       cpu: "4"
-      memory: 8Gi
+      memory: 32Gi
   rpc:
     enabled: true
     port: 8545

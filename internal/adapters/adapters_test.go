@@ -176,36 +176,27 @@ func TestGetUnknownChainReturnsNil(t *testing.T) {
 // imageRequiredChains have no default image: upstream publishes no public
 // container image, the network is shut down (fantom, zero-network, evmos
 // halted 2026-05-18 after proposal #331), or the
-// network moved to a stack the adapter does not model yet (ronin, zircuit,
-// aurora, mantle, hemi; and celo, boba-eth, doma, katana,
-// manta-pacific and swell, which op-reth with its bundled superchain
-// registry does not cover). kroma is shut down as well.
+// network moved to a stack the adapter does not model yet (aurora;
+// manta-pacific, whose operator publishes no current genesis or rollup
+// config). kroma and swell are shut down as well.
 // Keep this list explicit so a default is never blanked by accident.
 var imageRequiredChains = map[chainsv1alpha2.Chain]bool{
 	chainsv1alpha2.ChainAurora:       true,
 	chainsv1alpha2.ChainBitTorrent:   true,
-	chainsv1alpha2.ChainBobaEth:      true,
-	chainsv1alpha2.ChainCelo:         true,
 	chainsv1alpha2.ChainCronos:       true,
-	chainsv1alpha2.ChainDoma:         true,
 	chainsv1alpha2.ChainEvmos:        true,
 	chainsv1alpha2.ChainFantom:       true,
-	chainsv1alpha2.ChainHemi:         true,
 	chainsv1alpha2.ChainHyperliquid:  true,
-	chainsv1alpha2.ChainKatana:       true,
 	chainsv1alpha2.ChainKroma:        true,
 	chainsv1alpha2.ChainMantaPacific: true,
-	chainsv1alpha2.ChainMantle:       true,
 	chainsv1alpha2.ChainMegaETH:      true,
 	chainsv1alpha2.ChainMonad:        true,
-	chainsv1alpha2.ChainRonin:        true,
 	chainsv1alpha2.ChainShibarium:    true,
 	chainsv1alpha2.ChainSonic:        true,
 	chainsv1alpha2.ChainSwell:        true,
 	chainsv1alpha2.ChainTelos:        true,
 	chainsv1alpha2.ChainWemix:        true,
 	chainsv1alpha2.ChainZeroNetwork:  true,
-	chainsv1alpha2.ChainZircuit:      true,
 }
 
 func TestAllAdaptersDefaultImage(t *testing.T) {
@@ -287,6 +278,14 @@ var noConfigChains = map[chainsv1alpha2.Chain]bool{
 	chainsv1alpha2.ChainHashKey:     true, // op-reth + op-node, flags only
 	chainsv1alpha2.ChainSuperseed:   true, // op-reth + op-node, flags only
 	chainsv1alpha2.ChainBase:        true, // base-reth-node + base-consensus, flags only
+	chainsv1alpha2.ChainRonin:       true, // op-reth + op-node, config sidecar
+	chainsv1alpha2.ChainCelo:        true, // op-reth + op-node, config sidecar
+	chainsv1alpha2.ChainMantle:      true, // op-reth + op-node, config sidecar
+	chainsv1alpha2.ChainBobaEth:     true, // op-reth + op-node, config sidecar
+	chainsv1alpha2.ChainZircuit:     true, // op-reth + op-node, config sidecar
+	chainsv1alpha2.ChainDoma:        true, // op-reth + op-node, config sidecar
+	chainsv1alpha2.ChainKatana:      true, // op-reth + op-node, config sidecar
+	chainsv1alpha2.ChainHemi:        true, // op-geth + op-node, config sidecar
 }
 
 func TestAllAdaptersConfigTemplate(t *testing.T) {

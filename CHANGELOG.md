@@ -10,6 +10,29 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- **ronin, zircuit, doma, katana, mantle, celo, boba-eth, hemi** ignore the
+  old single-client setup: the adapters now set the arguments of op-reth
+  (op-geth for hemi) and add op-node. If you ran one of them with
+  `spec.image`, drop it and start on a new volume.
+
+### Added
+
+- Default images for **ronin, zircuit** (#29), **mantle, hemi** (#35), **celo,
+  boba-eth, doma, katana** (#42), each with op-node, the chain's own genesis
+  and rollup config and, for ronin and celo, an EigenDA proxy.
+- New nodes on these chains, hemi aside, restore the snapshot their operator
+  publishes. Downloads resume, checksums are verified when published.
+- Helm values `snapshot.gcs.billingProject` and
+  `snapshot.gcs.credentialsSecret` for Conduit's requester-pays snapshots
+  (ronin, zircuit, doma).
+
+### Changed
+
+- **swell** is marked as shut down: it left the superchain registry on
+  2026-05-26 and its RPC no longer answers.
+
 ### Fixed
 
 - The e2e suite runs only against the Kind cluster. `go test ./...` used to

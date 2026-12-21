@@ -17,107 +17,39 @@ limitations under the License.
 package adapters
 
 import (
-	"context"
-
-	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 
 	chainsv1alpha2 "github.com/tazhate/chainplane/api/v1alpha2"
 )
 
-// --------------------------------------------------------------------------
-// Constants
-// --------------------------------------------------------------------------
-
-const defaultDomaL1URL = "http://ethereum:8545"
-
-// --------------------------------------------------------------------------
-// Type
-// --------------------------------------------------------------------------
-
+// domaAdapter runs Doma, an OP Stack L2 operated by Conduit with Celestia for
+// data availability. Its snapshot needs snapshot.gcs in the Helm values.
+//
+// The Celestia namespace is not published. With CELESTIA_RPC and
+// CELESTIA_NAMESPACE (and CELESTIA_AUTH_TOKEN if the bridge node wants one) in
+// spec.extraEnv the pod runs op-alt-da; without them op-node follows the tip
+// over gossip and cannot derive safe blocks.
 type domaAdapter struct {
-	protocolAdapter
+	opStackNode
 }
-
-// --------------------------------------------------------------------------
-// Registration
-// --------------------------------------------------------------------------
 
 func init() {
-	Register(chainsv1alpha2.ChainDoma, &domaAdapter{
-		protocolAdapter: protocolAdapter{livenessPort: 8545},
-	})
-}
-
-// --------------------------------------------------------------------------
-// Interface methods
-// --------------------------------------------------------------------------
-
-func (a *domaAdapter) DefaultImage(client string) string {
-	return DefaultImageFor(chainsv1alpha2.ChainDoma, client)
-}
-
-func (a *domaAdapter) ConfigTemplate(_ chainsv1alpha2.ChainInstanceSpec) (string, string, error) {
-	return "config.toml", domaConfig, nil
-}
-
-func (a *domaAdapter) HealthCheck(ctx context.Context, rpcURL string) (SyncStatus, error) {
-	return evmHealthCheck(ctx, rpcURL)
-}
-
-func (a *domaAdapter) ContainerPorts(_ chainsv1alpha2.ChainInstanceSpec) []corev1.ContainerPort {
-	return append(evmPorts(30303), corev1.ContainerPort{Name: "metrics", ContainerPort: 6060, Protocol: corev1.ProtocolTCP})
-}
-
-func (a *domaAdapter) ContainerArgs(_ chainsv1alpha2.ChainInstanceSpec) []string {
-	return []string{"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060"}
+	node := newConduitNode(chainsv1alpha2.ChainDoma, "doma-mainnet-qvzsfv8nv0",
+		"eef446b8e6de4a77518f09597fe332993d7aaa82e02e8a9c6a84f7536b1596ee", "doma-rollup.json",
+		"16Uiu2HAkvqtmZZc6mmhHCS6U4VVkpdQT8wfFEzDMYqkJBkyG71an",
+		"621630799f058536d7100b2cd54fc54f44ba9cac1408cd695a7d51773d8e3610"+
+			"c87568443acddffe81e8770c5ab76d1ac300012a6ff103f304be1c1341f94030")
+	node.altDA = celestiaProxy
+	node.extraPolicies = map[string]ChainVersionPolicy{celestiaProxyClient: {
+		Registry: "ghcr.io", Repository: "celestiaorg/op-alt-da", TagPattern: `^\d+\.\d+\.\d+$`,
+	}}
+	Register(chainsv1alpha2.ChainDoma, &domaAdapter{opStackNode: node})
 }
 
 func (a *domaAdapter) DefaultResources() ResourceDefaults {
 	return ResourceDefaults{
 		CPURequest:    resource.MustParse("2"),
-		MemoryRequest: resource.MustParse("4Gi"),
-		Storage:       resource.MustParse("100Gi"),
+		MemoryRequest: resource.MustParse("8Gi"),
+		Storage:       resource.MustParse("500Gi"),
 	}
 }
-
-// ContainerEnv injects the L1_RPC_URL environment variable required by the Doma OP Stack node.
-func (a *domaAdapter) ContainerEnv(_ chainsv1alpha2.ChainInstanceSpec) []corev1.EnvVar {
-	return []corev1.EnvVar{
-		{Name: "L1_RPC_URL", Value: defaultDomaL1URL},
-	}
-}
-
-// --------------------------------------------------------------------------
-// Config
-// --------------------------------------------------------------------------
-
-const domaConfig = `# op-geth configuration for Doma (OP Stack L2)
-[Eth]
-NetworkId = 13143
-SyncMode = "snap"
-
-[Node]
-DataDir = "/data"
-
-[Node.HTTPHost]
-HTTPHost = "0.0.0.0"
-HTTPPort = 8545
-HTTPVirtualHosts = ["*"]
-HTTPCorsDomain = ["*"]
-HTTPModules = ["eth", "net", "web3", "debug", "txpool"]
-
-[Node.WSHost]
-WSHost = "0.0.0.0"
-WSPort = 8546
-WSOrigins = ["*"]
-WSModules = ["eth", "net", "web3"]
-
-[Node.P2P]
-MaxPeers = 50
-ListenAddr = ":30303"
-`
-
-// Doma runs conduit-op-reth with Celestia alt-DA and is not in the
-// superchain registry; its genesis is only served by the Conduit API. No
-// default image until the adapter models that, so nothing to track.

@@ -17,102 +17,32 @@ limitations under the License.
 package adapters
 
 import (
-	"context"
-
-	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 
 	chainsv1alpha2 "github.com/tazhate/chainplane/api/v1alpha2"
 )
 
-// --------------------------------------------------------------------------
-// Constants
-// --------------------------------------------------------------------------
-
-const defaultZircuitL1URL = "http://ethereum:8545"
-
-// --------------------------------------------------------------------------
-// Type
-// --------------------------------------------------------------------------
-
+// zircuitAdapter runs Zircuit, an OP Stack L2 operated by Conduit since the
+// migration at block 32,956,468. The genesis file has no pre-migration state,
+// so the node starts from Conduit's snapshot, which needs snapshot.gcs in the
+// Helm values.
 type zircuitAdapter struct {
-	protocolAdapter
+	opStackNode
 }
-
-// --------------------------------------------------------------------------
-// Registration
-// --------------------------------------------------------------------------
 
 func init() {
-	Register(chainsv1alpha2.ChainZircuit, &zircuitAdapter{
-		protocolAdapter: protocolAdapter{livenessPort: 8545},
-	})
-}
-
-// --------------------------------------------------------------------------
-// Interface methods
-// --------------------------------------------------------------------------
-
-func (a *zircuitAdapter) DefaultImage(client string) string {
-	return DefaultImageFor(chainsv1alpha2.ChainZircuit, client)
-}
-
-func (a *zircuitAdapter) ConfigTemplate(_ chainsv1alpha2.ChainInstanceSpec) (string, string, error) {
-	return "config.toml", zircuitConfig, nil
-}
-
-func (a *zircuitAdapter) HealthCheck(ctx context.Context, rpcURL string) (SyncStatus, error) {
-	return evmHealthCheck(ctx, rpcURL)
+	node := newConduitNode(chainsv1alpha2.ChainZircuit, "zircuit-mainnet",
+		"e67b2cb978922b6c78b9e2fb5097c1466891b28bdeec2b75771a7b9a6132caae", "zircuit-rollup.json",
+		"16Uiu2HAmKiCKGNiBbHurYYZidW4PgKz4xp8fYEGnv7HMYQMmdA2U",
+		"7d674ac536401198b6f33bf0b01a06b4777e39d6b71976e9ce9c73396638d995"+
+			"3a62865e2722dbd0ccc4b5dba23b1d6949119c9e8c398d0b886938bab0335ea3")
+	Register(chainsv1alpha2.ChainZircuit, &zircuitAdapter{opStackNode: node})
 }
 
 func (a *zircuitAdapter) DefaultResources() ResourceDefaults {
 	return ResourceDefaults{
-		CPURequest:    resource.MustParse("2"),
-		MemoryRequest: resource.MustParse("4Gi"),
-		Storage:       resource.MustParse("200Gi"),
+		CPURequest:    resource.MustParse("4"),
+		MemoryRequest: resource.MustParse("16Gi"),
+		Storage:       resource.MustParse("500Gi"),
 	}
 }
-
-func (a *zircuitAdapter) ContainerPorts(_ chainsv1alpha2.ChainInstanceSpec) []corev1.ContainerPort {
-	return append(evmPorts(30303), corev1.ContainerPort{Name: "metrics", ContainerPort: 6060, Protocol: corev1.ProtocolTCP})
-}
-
-func (a *zircuitAdapter) ContainerArgs(_ chainsv1alpha2.ChainInstanceSpec) []string {
-	return []string{"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060"}
-}
-
-// ContainerEnv injects the L1_RPC_URL environment variable required by Zircuit (L2).
-func (a *zircuitAdapter) ContainerEnv(_ chainsv1alpha2.ChainInstanceSpec) []corev1.EnvVar {
-	return []corev1.EnvVar{
-		{Name: "L1_RPC_URL", Value: defaultZircuitL1URL},
-	}
-}
-
-// --------------------------------------------------------------------------
-// Config
-// --------------------------------------------------------------------------
-
-const zircuitConfig = `# Zircuit node configuration
-[Eth]
-SyncMode = "snap"
-
-[Node]
-DataDir = "/data"
-
-[Node.HTTPHost]
-HTTPHost = "0.0.0.0"
-HTTPPort = 8545
-HTTPVirtualHosts = ["*"]
-HTTPCorsDomain = ["*"]
-HTTPModules = ["eth", "net", "web3", "debug", "txpool"]
-
-[Node.WSHost]
-WSHost = "0.0.0.0"
-WSPort = 8546
-WSOrigins = ["*"]
-WSModules = ["eth", "net", "web3"]
-
-[Node.P2P]
-MaxPeers = 50
-ListenAddr = ":30303"
-`
