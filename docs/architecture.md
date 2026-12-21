@@ -78,7 +78,7 @@ Each chain adapter declares a `VersionPolicy` that specifies:
 
 The catalog controller polls each registry on a configurable interval (default 1 h), collects all matching tags, applies semver normalization and sorting, and writes the latest resolved tag into the `ChainVersionCatalog` status. The `ChainInstanceReconciler` reads this value during `reconcileUpgrade`.
 
-Adapters where only a `:latest` tag is published (Aptos, Aurora, HyperLiquid, MegaETH, Monad) have `VersionPolicy` disabled — auto-tracking is not possible for these chains.
+Adapters where only a `:latest` tag is published (Aptos, HyperLiquid, MegaETH, Monad) have `VersionPolicy` disabled — auto-tracking is not possible for these chains.
 
 ## Auto-Upgrade State Machine
 

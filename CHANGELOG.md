@@ -19,6 +19,8 @@ release until the API is promoted to `v1beta1`.
 - **cronos, wemix, sonic, hyperliquid, bittorrent**: the adapters now set the
   command, arguments and data layout for our own images. If you ran one of
   these chains with `spec.image`, drop it and start on a new volume.
+- **aurora**: the adapter now sets the command, config and data layout. If you
+  ran it with `spec.image`, drop it and start on a new volume.
 
 ### Added
 
@@ -36,6 +38,10 @@ release until the API is promoted to `v1beta1`.
   need `spec.image`. Their adapters are rewritten around the images: cronos
   uses state sync, sonic primes its datadir from the published genesis file,
   bittorrent gets a `delivery` sidecar, hyperliquid a `pruner` sidecar (#32).
+- **aurora** runs the Aurora Standalone RPC stack in one pod: the relayer as
+  the main container and a refiner sidecar with an embedded NEAR node. It no
+  longer needs `spec.image`. The first start downloads three snapshots, about
+  725 GB in total (#31).
 
 ### Changed
 

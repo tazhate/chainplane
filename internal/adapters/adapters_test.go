@@ -175,13 +175,10 @@ func TestGetUnknownChainReturnsNil(t *testing.T) {
 
 // imageRequiredChains have no default image: upstream publishes no public
 // container image, the network is shut down (fantom, zero-network, evmos
-// halted 2026-05-18 after proposal #331), or the
-// network moved to a stack the adapter does not model yet (aurora;
-// manta-pacific, whose operator publishes no current genesis or rollup
-// config). kroma and swell are shut down as well.
+// halted 2026-05-18 after proposal #331), or the operator publishes no current genesis or rollup config
+// (manta-pacific). kroma and swell are shut down as well.
 // Keep this list explicit so a default is never blanked by accident.
 var imageRequiredChains = map[chainsv1alpha2.Chain]bool{
-	chainsv1alpha2.ChainAurora:       true,
 	chainsv1alpha2.ChainEvmos:        true,
 	chainsv1alpha2.ChainFantom:       true,
 	chainsv1alpha2.ChainKroma:        true,

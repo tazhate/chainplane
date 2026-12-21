@@ -23,7 +23,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "offchainlabs/nitro-node:v3.13.0-b72783f",
 	},
 	chainsv1alpha2.ChainAurora: {
-		"": "",
+		"": "ghcr.io/aurora-is-near/relayer2-public:2.1.17",
 	},
 	chainsv1alpha2.ChainAvalanche: {
 		"": "avaplatform/avalanchego:v1.15.4",

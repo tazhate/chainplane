@@ -40,7 +40,6 @@ These chains have no upstream image whose tags could be tracked:
 | Chain | Image |
 |---|---|
 | Aptos | varies |
-| Aurora | varies |
 | BitTorrent, Cronos, HyperLiquid, Sonic, Wemix | built here, see [images/](../images/README.md) |
 | MegaETH | varies |
 | Monad | varies |

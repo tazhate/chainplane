@@ -145,7 +145,7 @@ var validationRegistry = map[Chain]chainConstraints{
 	ChainGnosisBeacon:    {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainAxelar:          {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainDymension:       {MinStorage: resource.MustParse("300Gi"), MinMemory: resource.MustParse("8Gi")},
-	ChainAurora:          {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
+	ChainAurora:          {MinStorage: resource.MustParse("1Ti"), MinMemory: resource.MustParse("16Gi")},
 	ChainHarmony:         {MinStorage: resource.MustParse("2000Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainRootstock:       {MinStorage: resource.MustParse("200Gi"), MinMemory: resource.MustParse("4Gi")},
 	ChainTelos:           {MinStorage: resource.MustParse("300Gi"), MinMemory: resource.MustParse("8Gi")},
