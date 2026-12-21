@@ -183,15 +183,12 @@ func TestGetUnknownChainReturnsNil(t *testing.T) {
 // Keep this list explicit so a default is never blanked by accident.
 var imageRequiredChains = map[chainsv1alpha2.Chain]bool{
 	chainsv1alpha2.ChainAurora:       true,
-	chainsv1alpha2.ChainBitTorrent:   true,
 	chainsv1alpha2.ChainBobaEth:      true,
 	chainsv1alpha2.ChainCelo:         true,
-	chainsv1alpha2.ChainCronos:       true,
 	chainsv1alpha2.ChainDoma:         true,
 	chainsv1alpha2.ChainEvmos:        true,
 	chainsv1alpha2.ChainFantom:       true,
 	chainsv1alpha2.ChainHemi:         true,
-	chainsv1alpha2.ChainHyperliquid:  true,
 	chainsv1alpha2.ChainKatana:       true,
 	chainsv1alpha2.ChainKroma:        true,
 	chainsv1alpha2.ChainMantaPacific: true,
@@ -200,10 +197,8 @@ var imageRequiredChains = map[chainsv1alpha2.Chain]bool{
 	chainsv1alpha2.ChainMonad:        true,
 	chainsv1alpha2.ChainRonin:        true,
 	chainsv1alpha2.ChainShibarium:    true,
-	chainsv1alpha2.ChainSonic:        true,
 	chainsv1alpha2.ChainSwell:        true,
 	chainsv1alpha2.ChainTelos:        true,
-	chainsv1alpha2.ChainWemix:        true,
 	chainsv1alpha2.ChainZeroNetwork:  true,
 	chainsv1alpha2.ChainZircuit:      true,
 }
@@ -287,6 +282,10 @@ var noConfigChains = map[chainsv1alpha2.Chain]bool{
 	chainsv1alpha2.ChainHashKey:     true, // op-reth + op-node, flags only
 	chainsv1alpha2.ChainSuperseed:   true, // op-reth + op-node, flags only
 	chainsv1alpha2.ChainBase:        true, // base-reth-node + base-consensus, flags only
+	chainsv1alpha2.ChainWemix:       true, // flags only
+	chainsv1alpha2.ChainSonic:       true, // flags only
+	chainsv1alpha2.ChainBitTorrent:  true, // flags only
+	chainsv1alpha2.ChainHyperliquid: true, // flags only
 }
 
 func TestAllAdaptersConfigTemplate(t *testing.T) {

@@ -25,21 +25,11 @@ import (
 	chainsv1alpha2 "github.com/tazhate/chainplane/api/v1alpha2"
 )
 
-// --------------------------------------------------------------------------
-// Constants
-// --------------------------------------------------------------------------
-
-// --------------------------------------------------------------------------
-// Type
-// --------------------------------------------------------------------------
-
+// wemixAdapter runs WEMIX3.0 mainnet on our own image: see images/wemix.
+// Genesis and bootnodes are built into gwemix. The node syncs from genesis.
 type wemixAdapter struct {
 	protocolAdapter
 }
-
-// --------------------------------------------------------------------------
-// Registration
-// --------------------------------------------------------------------------
 
 func init() {
 	Register(chainsv1alpha2.ChainWemix, &wemixAdapter{
@@ -47,16 +37,12 @@ func init() {
 	})
 }
 
-// --------------------------------------------------------------------------
-// Interface methods
-// --------------------------------------------------------------------------
-
 func (a *wemixAdapter) DefaultImage(client string) string {
 	return DefaultImageFor(chainsv1alpha2.ChainWemix, client)
 }
 
 func (a *wemixAdapter) ConfigTemplate(_ chainsv1alpha2.ChainInstanceSpec) (string, string, error) {
-	return "config.toml", wemixConfig, nil
+	return "", "", nil
 }
 
 func (a *wemixAdapter) HealthCheck(ctx context.Context, rpcURL string) (SyncStatus, error) {
@@ -65,47 +51,44 @@ func (a *wemixAdapter) HealthCheck(ctx context.Context, rpcURL string) (SyncStat
 
 func (a *wemixAdapter) ContainerPorts(_ chainsv1alpha2.ChainInstanceSpec) []corev1.ContainerPort {
 	return []corev1.ContainerPort{
-		{Name: "http", ContainerPort: 8588, Protocol: corev1.ProtocolTCP},
+		{Name: "rpc", ContainerPort: 8588, Protocol: corev1.ProtocolTCP},
 		{Name: "ws", ContainerPort: 8598, Protocol: corev1.ProtocolTCP},
-		{Name: "p2p", ContainerPort: 8589, Protocol: corev1.ProtocolTCP},
+		{Name: "p2p-tcp", ContainerPort: 8589, Protocol: corev1.ProtocolTCP},
+		{Name: "p2p-udp", ContainerPort: 8589, Protocol: corev1.ProtocolUDP},
 		{Name: "metrics", ContainerPort: 6060, Protocol: corev1.ProtocolTCP},
 	}
 }
 
-func (a *wemixAdapter) ContainerArgs(_ chainsv1alpha2.ChainInstanceSpec) []string {
-	return []string{"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060"}
+// ContainerCommand creates the database in a separate offline run. On the
+// run that writes the genesis block gwemix keeps a chain config without any
+// fork blocks, and every peer is dropped with "fork ID rejected".
+func (a *wemixAdapter) ContainerCommand(_ chainsv1alpha2.ChainInstanceSpec) []string {
+	return []string{"sh", "-c", `set -e
+if [ ! -f /data/.genesis-written ]; then
+  gwemix --datadir /data --nodiscover --maxpeers 0 --exec eth.blockNumber console
+  touch /data/.genesis-written
+fi
+exec gwemix "$@"`, "--"}
+}
+
+func (a *wemixAdapter) ContainerArgs(spec chainsv1alpha2.ChainInstanceSpec) []string {
+	args := []string{
+		"--datadir", "/data", "--syncmode", "full",
+		"--http", "--http.addr", "0.0.0.0", "--http.port", "8588",
+		"--http.api", "eth,net,web3,txpool", "--http.vhosts", "*", "--http.corsdomain", "*",
+		"--ws", "--ws.addr", "0.0.0.0", "--ws.port", "8598", "--ws.api", "eth,net,web3,txpool", "--ws.origins", "*",
+		"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060",
+	}
+	if spec.NodeType == chainsv1alpha2.NodeTypeArchive {
+		args = append(args, "--gcmode", "archive")
+	}
+	return args
 }
 
 func (a *wemixAdapter) DefaultResources() ResourceDefaults {
 	return ResourceDefaults{
 		CPURequest:    resource.MustParse("4"),
-		MemoryRequest: resource.MustParse("8Gi"),
-		Storage:       resource.MustParse("500Gi"),
+		MemoryRequest: resource.MustParse("16Gi"),
+		Storage:       resource.MustParse("2Ti"),
 	}
 }
-
-// --------------------------------------------------------------------------
-// Config
-// --------------------------------------------------------------------------
-
-const wemixConfig = `# Wemix EVM-compatible chain node configuration
-[Eth]
-SyncMode = "snap"
-NetworkId = 1111
-
-[Node]
-DataDir = "/data"
-HTTPHost = "0.0.0.0"
-HTTPPort = 8588
-HTTPVirtualHosts = ["*"]
-HTTPCorsDomain = ["*"]
-HTTPModules = ["eth", "net", "web3", "debug", "txpool"]
-WSHost = "0.0.0.0"
-WSPort = 8598
-WSOrigins = ["*"]
-WSModules = ["eth", "net", "web3"]
-
-[Node.P2P]
-MaxPeers = 50
-ListenAddr = ":8589"
-`

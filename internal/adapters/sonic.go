@@ -25,24 +25,14 @@ import (
 	chainsv1alpha2 "github.com/tazhate/chainplane/api/v1alpha2"
 )
 
-// --------------------------------------------------------------------------
-// Constants
-// --------------------------------------------------------------------------
+const sonicDataDir = "/data/sonic"
 
-// NOTE: fantomfoundation/sonic:v1.2.0 was the legacy Fantom Opera client and is
-// explicitly INCOMPATIBLE with Sonic mainnet. Sonic is a standalone L1 chain.
-
-// --------------------------------------------------------------------------
-// Type
-// --------------------------------------------------------------------------
-
+// sonicAdapter runs Sonic mainnet on our own image: see images/sonic. A node
+// cannot start on an empty datadir, so an init container primes it from the
+// genesis file Sonic Labs publishes every few weeks.
 type sonicAdapter struct {
 	protocolAdapter
 }
-
-// --------------------------------------------------------------------------
-// Registration
-// --------------------------------------------------------------------------
 
 func init() {
 	Register(chainsv1alpha2.ChainSonic, &sonicAdapter{
@@ -50,16 +40,12 @@ func init() {
 	})
 }
 
-// --------------------------------------------------------------------------
-// Interface methods
-// --------------------------------------------------------------------------
-
 func (a *sonicAdapter) DefaultImage(client string) string {
 	return DefaultImageFor(chainsv1alpha2.ChainSonic, client)
 }
 
 func (a *sonicAdapter) ConfigTemplate(_ chainsv1alpha2.ChainInstanceSpec) (string, string, error) {
-	return "config.toml", sonicConfig, nil
+	return "", "", nil
 }
 
 func (a *sonicAdapter) HealthCheck(ctx context.Context, rpcURL string) (SyncStatus, error) {
@@ -77,35 +63,74 @@ func (a *sonicAdapter) ContainerPorts(_ chainsv1alpha2.ChainInstanceSpec) []core
 }
 
 func (a *sonicAdapter) ContainerArgs(_ chainsv1alpha2.ChainInstanceSpec) []string {
-	return []string{"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060"}
+	return []string{
+		"--datadir", sonicDataDir, "--cache", "12000",
+		"--http", "--http.addr", "0.0.0.0", "--http.port", "18545",
+		"--http.api", "eth,net,web3,sonic", "--http.vhosts", "*", "--http.corsdomain", "*",
+		"--ws", "--ws.addr", "0.0.0.0", "--ws.port", "18546", "--ws.api", "eth,net,web3,sonic", "--ws.origins", "*",
+		"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060",
+	}
+}
+
+// sonicPrimeScript downloads the genesis file and imports it. The resolved
+// URL is kept, so that a restarted download resumes the same file. The
+// import cannot resume and starts over.
+const sonicPrimeScript = `set -eu
+if [ -f ` + sonicDataDir + `.primed ]; then exit 0; fi
+g=/data/sonic-genesis
+if [ ! -s "$g.url" ]; then
+  curl -fsSIL -o /dev/null -w '%{url_effective}' "$GENESIS_URL" > "$g.url.tmp"
+  mv "$g.url.tmp" "$g.url"
+fi
+url=$(cat "$g.url")
+want=$(curl -fsSL "$url.md5" | cut -d' ' -f1)
+if [ ! -f "$g.ok" ]; then
+  echo "downloading $url"
+  curl -fsSL --retry 20 --retry-all-errors -C - -o "$g.g" "$url"
+  if ! echo "$want  $g.g" | md5sum -c -; then
+    rm -f "$g.g" "$g.url"
+    exit 1
+  fi
+  touch "$g.ok"
+fi
+rm -rf ` + sonicDataDir + `
+sonictool --datadir ` + sonicDataDir + ` --cache "$CACHE_MB" genesis "$g.g"
+touch ` + sonicDataDir + `.primed
+rm -f "$g.g" "$g.url" "$g.ok"
+`
+
+// InitContainers primes the datadir from the pruned genesis, or from the
+// archive one (190 GB) for nodeType archive.
+func (a *sonicAdapter) InitContainers(spec chainsv1alpha2.ChainInstanceSpec) []corev1.Container {
+	url := "https://genesis.soniclabs.com/latest-sonic-pruned.g"
+	if spec.NodeType == chainsv1alpha2.NodeTypeArchive {
+		url = "https://genesis.soniclabs.com/latest-sonic-archive.g"
+	}
+	return []corev1.Container{{
+		Name:    "sonic-genesis",
+		Image:   imageFromSpec(a, spec),
+		Command: []string{"bash", "-c", sonicPrimeScript},
+		Env: []corev1.EnvVar{
+			{Name: "GENESIS_URL", Value: url},
+			{Name: "CACHE_MB", Value: "6000"},
+			{Name: "GOMEMLIMIT", Value: "12GiB"},
+		},
+		VolumeMounts: []corev1.VolumeMount{{Name: "data", MountPath: "/data"}},
+	}}
+}
+
+// imageFromSpec is the image of the main container, spec.image included.
+func imageFromSpec(a ChainAdapter, spec chainsv1alpha2.ChainInstanceSpec) string {
+	if spec.Image != nil && spec.Image.Repository != "" {
+		return spec.Image.Repository + ":" + spec.Image.Tag
+	}
+	return a.DefaultImage(spec.Client)
 }
 
 func (a *sonicAdapter) DefaultResources() ResourceDefaults {
 	return ResourceDefaults{
 		CPURequest:    resource.MustParse("4"),
-		MemoryRequest: resource.MustParse("8Gi"),
-		Storage:       resource.MustParse("500Gi"),
+		MemoryRequest: resource.MustParse("32Gi"),
+		Storage:       resource.MustParse("1Ti"),
 	}
 }
-
-// --------------------------------------------------------------------------
-// Config
-// --------------------------------------------------------------------------
-
-const sonicConfig = `# Sonic (Fantom successor) mainnet RPC node
-[Node]
-DataDir = "/data"
-HTTPHost = "0.0.0.0"
-HTTPPort = 18545
-HTTPModules = ["eth", "net", "web3", "ftm", "sonic"]
-HTTPVirtualHosts = ["*"]
-HTTPCors = ["*"]
-WSHost = "0.0.0.0"
-WSPort = 18546
-WSModules = ["eth", "net", "web3"]
-WSOrigins = ["*"]
-
-[Node.P2P]
-MaxPeers = 50
-ListenAddr = ":5050"
-`

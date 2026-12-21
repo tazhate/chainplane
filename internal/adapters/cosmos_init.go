@@ -17,6 +17,8 @@ limitations under the License.
 package adapters
 
 import (
+	"cmp"
+	"strconv"
 	"strings"
 
 	corev1 "k8s.io/api/core/v1"
@@ -77,6 +79,11 @@ type cosmosNode struct {
 	// endpoint may be listed twice). Empty disables state sync and the
 	// node replays the chain from genesis.
 	StateSyncRPC []string
+	// TrustDepth is how many blocks below the tip the trust height sits,
+	// 2000 if zero. It must exceed the snapshot interval of the peers: below
+	// the trust height the light client walks back header by header and the
+	// snapshot is rejected on a timeout.
+	TrustDepth int
 
 	// NopMempoolStateSync starts state sync with the CometBFT nop mempool
 	// and switches back to flood once block sync has applied a block above
@@ -96,7 +103,7 @@ type cosmosNode struct {
 // Command returns the main container command. On first start (no
 // /data/config/genesis.json) it runs `<binary> init`, writes seeds and
 // persistent peers into config.toml, configures CometBFT state sync from a
-// trust height 2000 blocks below the current tip (unless a snapshot
+// trust height TrustDepth blocks below the current tip (unless a snapshot
 // restore left application.db behind), turns on the CometBFT Prometheus
 // endpoint (:26660, the "metrics" port) and finally installs the verified
 // genesis. genesis.json is written last, so an interrupted first start
@@ -220,15 +227,16 @@ if [ ! -f $C/genesis.json ]; then
 `)
 	}
 	if len(n.StateSyncRPC) > 0 {
+		depth := strconv.Itoa(cmp.Or(n.TrustDepth, 2000))
 		b.WriteString(`  if [ -d $H/data/application.db ]; then
     echo "application.db present (snapshot restore), state sync stays off"
   else
     TRUST=
     for R in ` + strings.Join(n.StateSyncRPC, " ") + `; do
       TIP=$(get "$R/block" - 2>/dev/null | grep -oE '"height":"[0-9]+"' | head -n 1 | grep -oE '[0-9]+') || true
-      [ -n "$TIP" ] && [ "$TIP" -gt 2000 ] || continue
-      HASH=$(get "$R/block?height=$((TIP - 2000))" - 2>/dev/null | grep -oE '"hash":"[0-9A-F]{64}"' | head -n 1 | grep -oE '[0-9A-F]{64}') || true
-      [ -n "$HASH" ] && { TRUST=$((TIP - 2000)); break; }
+      [ -n "$TIP" ] && [ "$TIP" -gt ` + depth + ` ] || continue
+      HASH=$(get "$R/block?height=$((TIP - ` + depth + `))" - 2>/dev/null | grep -oE '"hash":"[0-9A-F]{64}"' | head -n 1 | grep -oE '[0-9A-F]{64}') || true
+      [ -n "$HASH" ] && { TRUST=$((TIP - ` + depth + `)); break; }
     done
     if [ -n "$TRUST" ]; then
       tset $C/config.toml statesync enable true

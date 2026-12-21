@@ -91,6 +91,28 @@ type level1Env struct {
 // sidecarReadyTimeout bounds the wait for a native sidecar's probe.
 const sidecarReadyTimeout = 60 * time.Second
 
+// renderPod renders the pod of node with the image override applied. Sidecars
+// that run the main image take it from spec.image.
+func renderPod(
+	node *chainsv1alpha2.ChainInstance,
+	adapter adapters.ChainAdapter,
+	overrides overrideList,
+) corev1.PodTemplateSpec {
+	ref, ok := overrides.lookup(node.Spec.Chain, node.Spec.Client)
+	if ok {
+		node.Spec.Image = imageSpec(ref)
+	}
+	pod := controller.RenderPodTemplate(node, adapter, "")
+	if ok {
+		for i := range pod.Spec.Containers {
+			if pod.Spec.Containers[i].Name == controller.MainContainerName {
+				pod.Spec.Containers[i].Image = ref
+			}
+		}
+	}
+	return pod
+}
+
 // smokeSample renders the sample, runs its pod for opts.duration and
 // classifies the outcome by the main container. Containers and volumes are
 // always removed.
@@ -117,14 +139,7 @@ func smokeSample(ctx context.Context, opts options, env level1Env, j smokeJob) r
 		r.status, r.detail = statusFail, "rendering config: "+err.Error()
 		return r
 	}
-	pod := controller.RenderPodTemplate(node, adapter, "")
-	if ref, ok := opts.overrides.lookup(node.Spec.Chain, node.Spec.Client); ok {
-		for i := range pod.Spec.Containers {
-			if pod.Spec.Containers[i].Name == controller.MainContainerName {
-				pod.Spec.Containers[i].Image = ref
-			}
-		}
-	}
+	pod := renderPod(node, adapter, opts.overrides)
 
 	workDir, err := os.MkdirTemp("", opts.namePrefix+"-"+j.key+"-")
 	if err != nil {

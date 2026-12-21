@@ -35,17 +35,17 @@ The `ChainInstanceReconciler` compares the running pod's image tag against `late
 
 ## Chains Without Auto-Tracking
 
-The following 5 adapters publish only a `:latest` tag and do not include version information in their image tags. Auto-tracking via `VersionPolicy` is not possible for these chains:
+These chains have no upstream image whose tags could be tracked:
 
 | Chain | Image |
 |---|---|
 | Aptos | varies |
 | Aurora | varies |
-| HyperLiquid | varies |
+| BitTorrent, Cronos, HyperLiquid, Sonic, Wemix | built here, see [images/](../images/README.md) |
 | MegaETH | varies |
 | Monad | varies |
 
-For these chains, `VersionPolicy` is set to `nil` in the adapter. Users must pin an explicit image in `spec.image` and update it manually.
+For these chains, `VersionPolicy` is set to `nil` in the adapter. The images built here change with chainplane releases. For the rest, pin an explicit image in `spec.image` and update it manually.
 
 ## Adding a New Registry
 

@@ -10,6 +10,19 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+### Added
+
+- Images for **cronos**, **wemix**, **sonic**, **hyperliquid** and
+  **bittorrent**, built from `images/` and published as
+  `ghcr.io/tazhate/chainplane/<chain>` (amd64 only). These chains no longer
+  need `spec.image`. Their adapters are rewritten around the images: cronos
+  uses state sync, sonic primes its datadir from the published genesis file,
+  bittorrent gets a `delivery` sidecar, hyperliquid a `pruner` sidecar (#32).
+
+### Changed
+
+- `chainsmoke -image` also applies to sidecars that run the main image.
+
 ## [0.6.0] - 2026-12-21
 
 Toolchain refresh (Go 1.27, Kubernetes libraries 0.37), a pass over every
