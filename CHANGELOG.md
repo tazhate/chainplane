@@ -35,11 +35,30 @@ release until the API is promoted to `v1beta1`.
 - lisk and superseed shut down and left the superchain registry on
   2026-11-17. op-reth dropped them after v2.9, so both stay frozen on
   op-reth v2.5.0 and op-node v1.19.8, and versioncheck skips them.
+- Major image bumps, each run under chainsmoke level 1 and compared with
+  the previous image: reth v2.12.1 and erigon v3.8.3 (ethereum and
+  ethereum-archive), nethermind 2.3.0 for gnosis, dashd 24.0.7, kaia
+  v3.0.1 (klaytn), mocad v2.0.0, stellar-core 30.0.0, osmosis 32.0.4,
+  morphnode 0.6.6, juno v0.17.1 (starknet) and external-node v34.4.0
+  (zksync, abstract, lens). Patch bumps: bor v2.13.1, ton v2026.12,
+  java-tron 4.8.3.
+- erigon runs Erigon 3: `--externalcl` turns off the embedded Caplin
+  consensus client, which would otherwise run next to the beacon node,
+  and `--prune.mode full` (archive: `--prune.mode archive`) replaces the
+  removed `--prune hrtc`. Erigon 3 does not open an Erigon 2 datadir, so
+  an erigon node that relies on the default image resyncs after the
+  upgrade; set `spec.image` to `erigontech/erigon:v2.61.3` to keep an
+  existing node on Erigon 2.
+- reth v2 keeps reading v1 databases; only new datadirs use the v2
+  storage layout.
 
 ### Not changed
 
 - haqq stays on v1.9.5: the `alhaqq/haqq:v1.10.0` image lacks
   `libwasmvm.x86_64.so` and `haqqd` does not start.
+- plasma stays on 0.15.0: 1.2.0 refuses the placeholder config
+  ("missing configuration field chain"), and the adapter still lacks the
+  execution client it needs.
 
 ## [0.5.0] - 2026-10-02
 

@@ -14,7 +14,7 @@ import (
 // Inner key: lowercase client name, or "" for the chain default.
 var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 	chainsv1alpha2.ChainAbstract: {
-		"": "matterlabs/external-node:v29.17.0",
+		"": "matterlabs/external-node:v34.4.0",
 	},
 	chainsv1alpha2.ChainAptos: {
 		"": "aptoslabs/validator:aptos-node-v1.48.7-hotfix",
@@ -75,7 +75,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "ghcr.io/cronos-labs/external-node:v31.3.0",
 	},
 	chainsv1alpha2.ChainDash: {
-		"": "dashpay/dashd:23.1.10",
+		"": "dashpay/dashd:24.0.7",
 	},
 	chainsv1alpha2.ChainDogecoin: {
 		"": "fiftysix/dogecoin-core:1.14.9",
@@ -88,17 +88,17 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 	},
 	chainsv1alpha2.ChainEthereum: {
 		"":           "nethermind/nethermind:2.3.0",
-		"erigon":     "erigontech/erigon:v2.61.3",
+		"erigon":     "erigontech/erigon:v3.8.3",
 		"geth":       "ethereum/client-go:v1.17.11",
 		"nethermind": "nethermind/nethermind:2.3.0",
-		"reth":       "ghcr.io/paradigmxyz/reth:v1.11.4",
+		"reth":       "ghcr.io/paradigmxyz/reth:v2.12.1",
 	},
 	chainsv1alpha2.ChainEthereumArchive: {
 		"":           "nethermind/nethermind:2.3.0",
-		"erigon":     "erigontech/erigon:v2.61.3",
+		"erigon":     "erigontech/erigon:v3.8.3",
 		"geth":       "ethereum/client-go:v1.17.11",
 		"nethermind": "nethermind/nethermind:2.3.0",
-		"reth":       "ghcr.io/paradigmxyz/reth:v1.11.4",
+		"reth":       "ghcr.io/paradigmxyz/reth:v2.12.1",
 	},
 	chainsv1alpha2.ChainEthereumBeacon: {
 		"": "sigp/lighthouse:v8.3.3",
@@ -126,7 +126,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "fusenet/node:nethermind-v1.36.2",
 	},
 	chainsv1alpha2.ChainGnosis: {
-		"": "nethermind/nethermind:1.39.3",
+		"": "nethermind/nethermind:2.3.0",
 	},
 	chainsv1alpha2.ChainGnosisBeacon: {
 		"": "sigp/lighthouse:v8.3.3",
@@ -167,7 +167,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "kava/kava:v0.28.2-goleveldb",
 	},
 	chainsv1alpha2.ChainKlaytn: {
-		"": "kaiachain/kaia:v2.2.2",
+		"": "kaiachain/kaia:v3.0.1",
 	},
 	chainsv1alpha2.ChainKroma: {
 		"": "",
@@ -176,7 +176,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "parity/polkadot:v1.27.0",
 	},
 	chainsv1alpha2.ChainLens: {
-		"": "matterlabs/external-node:v29.17.0",
+		"": "matterlabs/external-node:v34.4.0",
 	},
 	chainsv1alpha2.ChainLinea: {
 		"": "",
@@ -204,7 +204,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "mezo/mezod:v13.0.4",
 	},
 	chainsv1alpha2.ChainMoca: {
-		"": "ghcr.io/mocachain/mocad:v1.5.1",
+		"": "ghcr.io/mocachain/mocad:v2.0.0",
 	},
 	chainsv1alpha2.ChainMode: {
 		"":        "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",
@@ -220,7 +220,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "moonbeamfoundation/moonbeam:v0.52.3",
 	},
 	chainsv1alpha2.ChainMorph: {
-		"": "ghcr.io/morph-l2/node:0.5.7",
+		"": "ghcr.io/morph-l2/node:0.6.6",
 	},
 	chainsv1alpha2.ChainNear: {
 		"": "nearprotocol/nearcore:2.15.3",
@@ -233,7 +233,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"op-node": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainOsmosis: {
-		"": "osmolabs/osmosis:31.1.0",
+		"": "osmolabs/osmosis:32.0.4",
 	},
 	chainsv1alpha2.ChainPlasma: {
 		"": "ghcr.io/plasmalaboratories/plasma-consensus-public:0.15.0",
@@ -248,7 +248,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "parity/polkadot:v1.27.0",
 	},
 	chainsv1alpha2.ChainPolygon: {
-		"": "ghcr.io/0xpolygon/bor:v2.13.0",
+		"": "ghcr.io/0xpolygon/bor:v2.13.1",
 	},
 	chainsv1alpha2.ChainPolygonZkEVM: {
 		"": "ghcr.io/0xpolygon/cdk-erigon:v2.64.2",
@@ -279,10 +279,10 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "",
 	},
 	chainsv1alpha2.ChainStarknet: {
-		"": "nethermindeth/juno:v0.16.8",
+		"": "nethermindeth/juno:v0.17.1",
 	},
 	chainsv1alpha2.ChainStellar: {
-		"": "stellar/stellar-core:29.0.0-3589.4eb833373.noble",
+		"": "stellar/stellar-core:30.0.0-3642.0e49751aa.noble",
 	},
 	chainsv1alpha2.ChainSui: {
 		"": "mysten/sui-node:mainnet-v1.86.1",
@@ -304,10 +304,10 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "thundercore/thunder:r4.3.8",
 	},
 	chainsv1alpha2.ChainTON: {
-		"": "ghcr.io/ton-blockchain/ton:v2026.11-amd64",
+		"": "ghcr.io/ton-blockchain/ton:v2026.12-amd64",
 	},
 	chainsv1alpha2.ChainTRON: {
-		"": "tronprotocol/java-tron:GreatVoyage-v4.8.2",
+		"": "tronprotocol/java-tron:GreatVoyage-v4.8.3",
 	},
 	chainsv1alpha2.ChainUnichain: {
 		"":        "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",
@@ -333,7 +333,7 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "",
 	},
 	chainsv1alpha2.ChainZkSync: {
-		"": "matterlabs/external-node:v29.17.0",
+		"": "matterlabs/external-node:v34.4.0",
 	},
 	chainsv1alpha2.ChainZora: {
 		"":        "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",
