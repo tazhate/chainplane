@@ -124,14 +124,15 @@ touch /data/near/.initialized`},
 }
 
 // auroraConfigScript refreshes the NEAR boot nodes on every start: the config
-// NEAR publishes has none.
+// NEAR publishes has none. Without an answer the previous ones stay.
 const auroraConfigScript = `set -euo pipefail
 cd /data/near
 nodes=$(curl -fsS --retry 10 --retry-all-errors -H 'Content-Type: application/json' \
   -d '{"jsonrpc":"2.0","method":"network_info","params":[],"id":"1"}' https://rpc.mainnet.near.org |
   jq -r '.result as $r | [$r.active_peers[]
     | select(.id as $id | any($r.known_producers[]; .peer_id == $id))
-    | "\(.id)@\(.addr)"] | join(",")')
+    | "\(.id)@\(.addr)"] | join(",")') || nodes=
+nodes=${nodes:-$(jq -r '.network.boot_nodes' config.json)}
 if [ -z "$nodes" ]; then echo "no NEAR boot nodes" >&2; exit 1; fi
 jq --arg nodes "$nodes" '.network.boot_nodes = $nodes | .telemetry.endpoints = [] | .gc_num_epochs_to_keep = 5' \
   config.json > config.json.tmp
@@ -154,22 +155,31 @@ EOF
 
 // auroraSnapshotScript downloads the snapshots file by file. The resolved URL
 // is kept, so that a restarted download resumes the same snapshot. NEAR comes
-// last: its node has the most blocks to catch up on.
+// last: its node has the most blocks to catch up on. Data without a .url file
+// was not downloaded here and is left alone.
 const auroraSnapshotScript = `set -eu
 fetch() {
   dir=$2
   if [ -f "$dir/.complete" ]; then return 0; fi
   if [ ! -s "$dir/.url" ]; then
-    rm -rf "$dir"
+    if [ -d "$dir" ] && [ -n "$(ls "$dir")" ]; then
+      echo "$1: $dir already has data, no snapshot needed"
+      return 0
+    fi
     mkdir -p "$dir"
     wget -qO "$dir/.url.tmp" "https://snapshots.aurora.dev/latest/mainnet/$1/full/uncompressed"
     mv "$dir/.url.tmp" "$dir/.url"
   fi
   url=$(cat "$dir/.url")
   echo "$1: downloading $url"
-  if ! wget -qO /tmp/index "$url/index" || [ ! -s /tmp/index ]; then
-    echo "$1: snapshot is gone, the next try takes the latest one" >&2
-    rm -f "$dir/.url"
+  if ! err=$(wget -qO /tmp/index "$url/index" 2>&1); then
+    echo "$1: $err" >&2
+    case "$err" in
+    *" 404 "* | *" 403 "*)
+      echo "$1: snapshot is gone, the next try takes the latest one" >&2
+      rm -rf "$dir"
+      ;;
+    esac
     exit 1
   fi
   rclone copy --transfers 32 --checkers 32 --multi-thread-streams 1 --no-traverse \

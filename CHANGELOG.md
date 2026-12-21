@@ -10,6 +10,11 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+### Upgrade notes
+
+- **aurora**: the adapter now sets the command, config and data layout. If you
+  ran it with `spec.image`, drop it and start on a new volume.
+
 ### Added
 
 - **aurora** runs the Aurora Standalone RPC stack in one pod: the relayer as
