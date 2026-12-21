@@ -10,6 +10,28 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-21
+
+Toolchain refresh (Go 1.27, Kubernetes libraries 0.37), a pass over every
+default image including major bumps, Erigon 3, linea back on a default
+image as geth with Maru, and cosmos on gaia v29.
+
+### Upgrade notes
+
+- **erigon** (ethereum, ethereum-archive) moves to Erigon 3, which does not
+  open an Erigon 2 datadir. A node on the default image resyncs from
+  scratch. To keep an existing node on Erigon 2, set `spec.image` to
+  `erigontech/erigon:v2.61.3` before upgrading the operator (#56).
+- **linea** now runs geth with a Maru sidecar instead of Besu, and the
+  adapter sets the geth command whatever `spec.image` says. A node pinned
+  to a Besu image stops starting: drop `spec.image` and let the node
+  resync on geth. `L1_RPC_URL` is no longer used (#57).
+- **cosmos** moves to gaia v29.2.1. Cosmos Hub already runs v29.2.0, so a
+  node on v28 halts after state sync anyway (#58).
+- ChainInstances for kroma, fantom, lisk and superseed are still admitted,
+  but the webhook now returns a warning: the networks are shut down and the
+  chains will be removed in a future release (#54).
+
 ### Added
 
 - linea has a default image again: upstream geth on the pinned Linea
@@ -17,53 +39,53 @@ release until the API is promoted to `v1beta1`.
   linea-mainnet compose of Consensys/linea-monorepo. versioncheck tracks
   `ethereum/client-go` and `consensys/maru`. The geth container writes the
   engine API secret to `/data/jwt.hex` with mode 0644, because Maru runs
-  as UID 1000 and cannot read the secret geth would create itself.
+  as UID 1000 and cannot read the secret geth would create itself (#57).
 - `versioncheck -update` also rewrites the README image tables from
   `versions_gen.go`, and `versioncheck -readme` does only that, without
   registry checks. A test fails when a README row names an image other
-  than the chain's default; 64 rows had drifted.
+  than the chain's default; 64 rows had drifted (#55).
 - The ChainInstance webhook warns on create and update for chains whose
   network is shut down: kroma, fantom, lisk and superseed. Such objects are
-  still admitted, so existing nodes keep reconciling.
+  still admitted, so existing nodes keep reconciling (#54).
 
 ### Changed
 
 - Go 1.27, k8s.io/* v0.37.4, controller-runtime v0.25.3. The ChainInstance
-  webhook uses the typed `admission.Validator[*ChainInstance]`.
+  webhook uses the typed `admission.Validator[*ChainInstance]` (#53).
 - controller-gen v0.23.0, kustomize v5.8.3, golangci-lint v2.16.0. The CRDs
-  pick up the new core/v1 fields from Kubernetes 1.37.
+  pick up the new core/v1 fields from Kubernetes 1.37 (#53).
 - Default images: 57 minor and patch bumps from versioncheck, among them
   op-reth v2.12.0 and op-node v1.22.0 for OP Stack, nitro v3.13.0, geth
   v1.17.11, nethermind 2.3.0 and polkadot v1.27.0. Each changed image
-  passed a chainsmoke level 0 check and ran under level 1.
+  passed a chainsmoke level 0 check and ran under level 1 (#53).
 - polygon: `0xpolygon/bor` is gone from Docker Hub; the default image is
-  now `ghcr.io/0xpolygon/bor:v2.13.0`.
+  now `ghcr.io/0xpolygon/bor:v2.13.0` (#53).
 - lisk and superseed shut down and left the superchain registry on
   2026-11-17. op-reth dropped them after v2.9, so both stay frozen on
-  op-reth v2.5.0 and op-node v1.19.8, and versioncheck skips them.
+  op-reth v2.5.0 and op-node v1.19.8, and versioncheck skips them (#53).
 - Major image bumps, each run under chainsmoke level 1 and compared with
   the previous image: reth v2.12.1 and erigon v3.8.3 (ethereum and
   ethereum-archive), nethermind 2.3.0 for gnosis, dashd 24.0.7, kaia
   v3.0.1 (klaytn), mocad v2.0.0, stellar-core 30.0.0, osmosis 32.0.4,
   morphnode 0.6.6, juno v0.17.1 (starknet) and external-node v34.4.0
   (zksync, abstract, lens). Patch bumps: bor v2.13.1, ton v2026.12,
-  java-tron 4.8.3.
+  java-tron 4.8.3 (#56).
 - erigon runs Erigon 3: `--externalcl` turns off the embedded Caplin
   consensus client, which would otherwise run next to the beacon node,
   and `--prune.mode full` (archive: `--prune.mode archive`) replaces the
   removed `--prune hrtc`. Erigon 3 does not open an Erigon 2 datadir, so
   an erigon node that relies on the default image resyncs after the
   upgrade; set `spec.image` to `erigontech/erigon:v2.61.3` to keep an
-  existing node on Erigon 2.
+  existing node on Erigon 2 (#56).
 - reth v2 keeps reading v1 databases; only new datadirs use the v2
-  storage layout.
+  storage layout (#56).
 - cosmos: gaia v28.3.1 -> v29.2.1. Cosmos Hub runs v29.2.0, so a v28 node
   stops right after state sync. Gaia v29 ships CometBFT v0.38.27, which
   panics on the cosmoshub-4 genesis before state sync starts
   (cometbft#6180, `Negative MaxDataBytesNoEvidence`). A fresh cosmos node
   now state syncs with the nop mempool. Once block sync passes the
   restored height, the start script stops the node, restores the flood
-  mempool and starts it again on the persisted state.
+  mempool and starts it again on the persisted state (#58).
 
 ### Not changed
 
@@ -293,5 +315,6 @@ Initial OSS release.
 - **CI workflows** for unit tests, golangci-lint, Helm validation and
   tag-driven releases.
 
-[Unreleased]: https://github.com/tazhate/chainplane/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/tazhate/chainplane/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/tazhate/chainplane/compare/v0.5.0...v0.6.0
 [0.1.0]: https://github.com/tazhate/chainplane/releases/tag/v0.1.0
