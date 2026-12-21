@@ -67,6 +67,7 @@ var sunsetChains = map[Chain]string{
 	ChainFantom:    "Fantom Opera shut down on 2026-06-30; use chain sonic",
 	ChainLisk:      "Lisk was sunset and left the superchain registry on 2026-11-17",
 	ChainSuperseed: "Superseed was sunset and left the superchain registry on 2026-11-17",
+	ChainSwell:     "Swell L2 was sunset and left the superchain registry on 2026-05-26",
 }
 
 // validationRegistry maps every supported chain to its resource recommendations.
@@ -99,7 +100,7 @@ var validationRegistry = map[Chain]chainConstraints{
 	ChainCelo:            {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainFantom:          {MinStorage: resource.MustParse("2Ti"), MinMemory: resource.MustParse("16Gi")},
 	ChainGnosis:          {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
-	ChainMantle:          {MinStorage: resource.MustParse("1Ti"), MinMemory: resource.MustParse("16Gi")},
+	ChainMantle:          {MinStorage: resource.MustParse("250Gi"), MinMemory: resource.MustParse("16Gi")},
 	ChainBlast:           {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainMode:            {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainZora:            {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
@@ -139,7 +140,7 @@ var validationRegistry = map[Chain]chainConstraints{
 	ChainUnichain:        {MinStorage: resource.MustParse("200Gi"), MinMemory: resource.MustParse("4Gi")},
 	ChainLens:            {MinStorage: resource.MustParse("100Gi"), MinMemory: resource.MustParse("4Gi")},
 	ChainPlume:           {MinStorage: resource.MustParse("100Gi"), MinMemory: resource.MustParse("4Gi")},
-	ChainHemi:            {MinStorage: resource.MustParse("200Gi"), MinMemory: resource.MustParse("4Gi")},
+	ChainHemi:            {MinStorage: resource.MustParse("1Ti"), MinMemory: resource.MustParse("8Gi")},
 	ChainEthereumBeacon:  {MinStorage: resource.MustParse("2000Gi"), MinMemory: resource.MustParse("16Gi")},
 	ChainGnosisBeacon:    {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainAxelar:          {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
@@ -162,7 +163,7 @@ var validationRegistry = map[Chain]chainConstraints{
 	ChainCronosZkEVM:     {MinStorage: resource.MustParse("200Gi"), MinMemory: resource.MustParse("4Gi")},
 	ChainSonic:           {MinStorage: resource.MustParse("500Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainGoat:            {MinStorage: resource.MustParse("200Gi"), MinMemory: resource.MustParse("4Gi")},
-	ChainKatana:          {MinStorage: resource.MustParse("100Gi"), MinMemory: resource.MustParse("4Gi")},
+	ChainKatana:          {MinStorage: resource.MustParse("250Gi"), MinMemory: resource.MustParse("8Gi")},
 	ChainMezo:            {MinStorage: resource.MustParse("100Gi"), MinMemory: resource.MustParse("4Gi")},
 	ChainPlasma:          {MinStorage: resource.MustParse("100Gi"), MinMemory: resource.MustParse("4Gi")},
 	ChainPlaynance:       {MinStorage: resource.MustParse("100Gi"), MinMemory: resource.MustParse("4Gi")},

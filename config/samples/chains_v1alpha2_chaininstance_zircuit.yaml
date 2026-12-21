@@ -14,15 +14,15 @@ spec:
   # L1_RPC_URL env var defaults to http://ethereum:8545
   # Override via extraEnv if using a different L1 endpoint.
   storage:
-    size: 200Gi
+    size: 1Ti
     storageClass: fast-ssd
   resources:
     requests:
       cpu: "2"
-      memory: 4Gi
+      memory: 16Gi
     limits:
       cpu: "4"
-      memory: 8Gi
+      memory: 32Gi
   rpc:
     enabled: true
     port: 8545

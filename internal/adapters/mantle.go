@@ -17,111 +17,61 @@ limitations under the License.
 package adapters
 
 import (
-	"context"
-
-	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 
 	chainsv1alpha2 "github.com/tazhate/chainplane/api/v1alpha2"
+	"github.com/tazhate/chainplane/internal/snapshot"
 )
 
-// --------------------------------------------------------------------------
-// Constants
-// --------------------------------------------------------------------------
+const mantleSnapshots = "https://s3.ap-southeast-1.amazonaws.com/snapshot.mantle.xyz"
 
-// --------------------------------------------------------------------------
-// Type
-// --------------------------------------------------------------------------
-
+// mantleAdapter runs Mantle on mantle-op-reth after
+// docker-compose-mainnet-reth.yml in mantlenetworkio/networks. The client has
+// no genesis sync path: a new node starts from the weekly public snapshot
+// (about 55 GB compressed). That snapshot begins at block 87,370,342; older
+// blocks are not served.
 type mantleAdapter struct {
-	protocolAdapter
+	opStackNode
 }
-
-// --------------------------------------------------------------------------
-// Registration
-// --------------------------------------------------------------------------
 
 func init() {
-	Register(chainsv1alpha2.ChainMantle, &mantleAdapter{
-		protocolAdapter: protocolAdapter{livenessPort: 8545},
-	})
-}
-
-// --------------------------------------------------------------------------
-// Interface methods
-// --------------------------------------------------------------------------
-
-func (a *mantleAdapter) DefaultImage(client string) string {
-	return DefaultImageFor(chainsv1alpha2.ChainMantle, client)
-}
-
-func (a *mantleAdapter) ConfigTemplate(_ chainsv1alpha2.ChainInstanceSpec) (string, string, error) {
-	return "config.toml", mantleConfig, nil
-}
-
-func (a *mantleAdapter) HealthCheck(ctx context.Context, rpcURL string) (SyncStatus, error) {
-	return evmHealthCheck(ctx, rpcURL)
-}
-
-func (a *mantleAdapter) LivenessProbe(_ chainsv1alpha2.ChainInstanceSpec) *corev1.Probe {
-	return tcpProbe(8545, 300, 30, 10, 5)
-}
-
-func (a *mantleAdapter) ContainerPorts(_ chainsv1alpha2.ChainInstanceSpec) []corev1.ContainerPort {
-	return append(evmPorts(30303), corev1.ContainerPort{Name: "metrics", ContainerPort: 6060, Protocol: corev1.ProtocolTCP})
-}
-
-func (a *mantleAdapter) ContainerArgs(_ chainsv1alpha2.ChainInstanceSpec) []string {
-	return []string{
-		"--datadir", "/data",
-		"--http",
-		"--http.addr", "0.0.0.0",
-		"--http.port", "8545",
-		"--http.api", "eth,net,web3,rollup",
-		"--http.vhosts", "*",
-		"--http.corsdomain", "*",
-		"--ws",
-		"--ws.addr", "0.0.0.0",
-		"--ws.port", "8546",
-		"--ws.api", "eth,net,web3",
-		"--ws.origins", "*",
-		"--port", "30303",
-		"--maxpeers", "50",
-		"--rollup.disabletxpoolgossip",
-		"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060",
+	node := opStackNode{
+		opRethProtocolAdapter: newOpRethProtocolAdapter(
+			chainsv1alpha2.ChainMantle, "mantle-mainnet", "", "https://rpc.mantle.xyz"),
+		rollupFile: "mantle-rollup.json",
+		elArgs: []string{
+			"--disable-discovery", "--txpool.nolocals",
+			"--min-suggested-priority-fee", "100000",
+			"--engine.persistence-threshold", "0", "--engine.memory-block-buffer-target", "0",
+		},
+		nodeArgs: []string{
+			"--verifier.l1-confs", "3",
+			"--p2p.sync.req-resp",
+			"--p2p.static", "/dns4/peer0.mantle.xyz/tcp/9003/p2p/16Uiu2HAmKVKzUAns2gLhZAz1PYcbnhY3WpxNxUZYeTN1x29tNBAW," +
+				"/dns4/peer1.mantle.xyz/tcp/9003/p2p/16Uiu2HAm1AiZtVp8f5C8LvpSTAXC6GtwqAVKnB3VLawWYSEBmcFN," +
+				"/dns4/peer2.mantle.xyz/tcp/9003/p2p/16Uiu2HAm2UHVKiPXpovs8VbbUQVPr7feBAqBJdFsH1z5XDiLEvHT",
+		},
+		source: &snapshot.Source{
+			URL:          mantleSnapshots + "/{version}-mainnet-reth.tar.zst",
+			VersionURL:   mantleSnapshots + "/current-reth.info",
+			SHA256Suffix: ".sha256sum",
+			TargetDir:    opRethDataDir,
+		},
+		elPolicy: ChainVersionPolicy{
+			Registry: "docker.io", Repository: "mantlenetworkio/mantle-op-reth",
+			TagPattern: `^mantle-v\d+\.\d+\.\d+$`, TagPrefix: "mantle-",
+		},
+		nodePolicy: ChainVersionPolicy{
+			Registry: "docker.io", Repository: "mantlenetworkio/mantle-op-node", TagPattern: `^v\d+\.\d+\.\d+$`,
+		},
 	}
+	Register(chainsv1alpha2.ChainMantle, &mantleAdapter{opStackNode: node})
 }
 
 func (a *mantleAdapter) DefaultResources() ResourceDefaults {
 	return ResourceDefaults{
 		CPURequest:    resource.MustParse("4"),
 		MemoryRequest: resource.MustParse("16Gi"),
-		Storage:       resource.MustParse("1Ti"),
+		Storage:       resource.MustParse("500Gi"),
 	}
 }
-
-// Mantle's EL is now mantlenetworkio/mantle-op-geth, run with command geth
-// (the image entrypoint is a devnet sequencer script) next to a mantle-op-node
-// sidecar. The adapter does not model that yet, so there is no default image
-// and nothing to track (#35).
-
-// --------------------------------------------------------------------------
-// Config (static)
-// --------------------------------------------------------------------------
-
-const mantleConfig = `[Node]
-DataDir = "/data"
-HTTPHost = "0.0.0.0"
-HTTPPort = 8545
-HTTPModules = ["eth", "net", "web3", "rollup"]
-HTTPVirtualHosts = ["*"]
-HTTPCors = ["*"]
-WSHost = "0.0.0.0"
-WSPort = 8546
-WSModules = ["eth", "net", "web3"]
-WSOrigins = ["*"]
-
-[Node.P2P]
-MaxPeers = 50
-ListenAddr = ":30303"
-`

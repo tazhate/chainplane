@@ -17,106 +17,40 @@ limitations under the License.
 package adapters
 
 import (
-	"context"
-
-	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/resource"
 
 	chainsv1alpha2 "github.com/tazhate/chainplane/api/v1alpha2"
+	"github.com/tazhate/chainplane/internal/snapshot"
 )
 
-// --------------------------------------------------------------------------
-// Constants
-// --------------------------------------------------------------------------
-
-const defaultKatanaL1URL = "http://ethereum:8545"
-
-// --------------------------------------------------------------------------
-// Type
-// --------------------------------------------------------------------------
-
+// katanaAdapter runs Katana, an OP Stack L2 operated by Conduit. Its batches
+// live in L1 blobs, which expire, so a new node starts from the public archive
+// snapshot of about 220 GB. Nearly half of that is the proofs-history
+// database, which the node does not use.
 type katanaAdapter struct {
-	protocolAdapter
+	opStackNode
 }
-
-// --------------------------------------------------------------------------
-// Registration
-// --------------------------------------------------------------------------
 
 func init() {
-	Register(chainsv1alpha2.ChainKatana, &katanaAdapter{
-		protocolAdapter: protocolAdapter{livenessPort: 8545},
-	})
-}
-
-// --------------------------------------------------------------------------
-// Interface methods
-// --------------------------------------------------------------------------
-
-func (a *katanaAdapter) DefaultImage(client string) string {
-	return DefaultImageFor(chainsv1alpha2.ChainKatana, client)
-}
-
-func (a *katanaAdapter) ConfigTemplate(_ chainsv1alpha2.ChainInstanceSpec) (string, string, error) {
-	return "config.toml", katanaConfig, nil
-}
-
-func (a *katanaAdapter) HealthCheck(ctx context.Context, rpcURL string) (SyncStatus, error) {
-	return evmHealthCheck(ctx, rpcURL)
-}
-
-func (a *katanaAdapter) ContainerPorts(_ chainsv1alpha2.ChainInstanceSpec) []corev1.ContainerPort {
-	return append(evmPorts(30303), corev1.ContainerPort{Name: "metrics", ContainerPort: 6060, Protocol: corev1.ProtocolTCP})
-}
-
-func (a *katanaAdapter) ContainerArgs(_ chainsv1alpha2.ChainInstanceSpec) []string {
-	return []string{"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060"}
+	node := newConduitNode(chainsv1alpha2.ChainKatana, "katana",
+		"e5427356e6f151d3cef53e0ab8293cb235d47ba9ed03c4551113226ed690dc67", "katana-rollup.json",
+		"16Uiu2HAmHH6mUXKW7erYvbUvjPMN5HfH8nktTfZBnUr8bk6aH75V",
+		"eac04d7f6744ba60b816b290ced16ffd43a258ff9b4cd633dd577242e9ab886b"+
+			"f97f2b707a1a587b8de15e9970ae72567bb9f8973517494b01b7e03a9675df09")
+	node.sequencerURL = "https://rpc.katana.network"
+	node.genesisURL = "https://raw.githubusercontent.com/katana-network/network-configs/" +
+		"da662dd3bc3e53535e8e2dcbaadd97441e89ce3d/mainnet/op-reth/genesis.json"
+	node.source = &snapshot.Source{
+		URL:             "https://snapshots.katana-assets.network/katana/latest.tar",
+		StripComponents: 1, Exclude: []string{"proofs-history"}, TargetDir: opRethDataDir,
+	}
+	Register(chainsv1alpha2.ChainKatana, &katanaAdapter{opStackNode: node})
 }
 
 func (a *katanaAdapter) DefaultResources() ResourceDefaults {
 	return ResourceDefaults{
-		CPURequest:    resource.MustParse("2"),
-		MemoryRequest: resource.MustParse("4Gi"),
-		Storage:       resource.MustParse("100Gi"),
+		CPURequest:    resource.MustParse("4"),
+		MemoryRequest: resource.MustParse("16Gi"),
+		Storage:       resource.MustParse("500Gi"),
 	}
 }
-
-// ContainerEnv injects the OP_NODE_L1_ETH_RPC environment variable required by op-geth.
-func (a *katanaAdapter) ContainerEnv(_ chainsv1alpha2.ChainInstanceSpec) []corev1.EnvVar {
-	return []corev1.EnvVar{
-		{Name: "OP_NODE_L1_ETH_RPC", Value: defaultKatanaL1URL},
-	}
-}
-
-// --------------------------------------------------------------------------
-// Config
-// --------------------------------------------------------------------------
-
-const katanaConfig = `# Katana (OP Stack) node configuration
-[Eth]
-SyncMode = "snap"
-
-[Node]
-DataDir = "/data"
-
-[Node.HTTPHost]
-HTTPHost = "0.0.0.0"
-HTTPPort = 8545
-HTTPVirtualHosts = ["*"]
-HTTPCorsDomain = ["*"]
-HTTPModules = ["eth", "net", "web3", "debug", "txpool"]
-
-[Node.WSHost]
-WSHost = "0.0.0.0"
-WSPort = 8546
-WSOrigins = ["*"]
-WSModules = ["eth", "net", "web3"]
-
-[Node.P2P]
-MaxPeers = 50
-ListenAddr = ":30303"
-`
-
-// Katana runs conduit-op-reth and is not in the superchain registry; it needs
-// its pinned genesis and in practice a snapshot. No default image until the
-// adapter models that, so nothing to track.

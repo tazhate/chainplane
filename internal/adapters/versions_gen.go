@@ -51,7 +51,8 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"op-node": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainBobaEth: {
-		"": "",
+		"":        "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0",
+		"op-node": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainBSC: {
 		"": "ghcr.io/bnb-chain/bsc:1.8.3",
@@ -60,7 +61,9 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "ghcr.io/intersectmbo/cardano-node:11.3.0",
 	},
 	chainsv1alpha2.ChainCelo: {
-		"": "",
+		"":              "us-west1-docker.pkg.dev/devopsre/celo-blockchain-public/op-reth:celo-v1.0.11",
+		"eigenda-proxy": "ghcr.io/layr-labs/eigenda-proxy:2.6.0",
+		"op-node":       "us-west1-docker.pkg.dev/devopsre/celo-blockchain-public/op-node:celo-v2.2.4",
 	},
 	chainsv1alpha2.ChainCore: {
 		"": "ghcr.io/coredao-org/core-chain:1.0.27",
@@ -81,7 +84,9 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "fiftysix/dogecoin-core:1.14.9",
 	},
 	chainsv1alpha2.ChainDoma: {
-		"": "",
+		"":          "ghcr.io/conduitxyz/conduit-op-reth:v2.6.0",
+		"op-alt-da": "ghcr.io/celestiaorg/op-alt-da:0.16.0",
+		"op-node":   "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainDymension: {
 		"": "ghcr.io/dymensionxyz/dymension:4.0.4",
@@ -148,7 +153,8 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"op-node": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainHemi: {
-		"": "",
+		"":        "ghcr.io/hemilabs/op-geth:539f4e3",
+		"op-node": "ghcr.io/hemilabs/op-node:7c70d2d",
 	},
 	chainsv1alpha2.ChainHyperliquid: {
 		"": "",
@@ -161,7 +167,8 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"op-node": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainKatana: {
-		"": "",
+		"":        "ghcr.io/conduitxyz/conduit-op-reth:v2.6.0",
+		"op-node": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainKava: {
 		"": "kava/kava:v0.28.2-goleveldb",
@@ -193,7 +200,8 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "",
 	},
 	chainsv1alpha2.ChainMantle: {
-		"": "",
+		"":        "mantlenetworkio/mantle-op-reth:mantle-v1.6.3",
+		"op-node": "mantlenetworkio/mantle-op-node:v1.6.3",
 	},
 	chainsv1alpha2.ChainMegaETH: {
 		"": "",
@@ -255,7 +263,9 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "ghcr.io/0xpolygon/cdk-erigon:v2.64.2",
 	},
 	chainsv1alpha2.ChainRonin: {
-		"": "",
+		"":              "ghcr.io/conduitxyz/conduit-op-reth:v2.6.0",
+		"eigenda-proxy": "ghcr.io/layr-labs/eigenda-proxy:2.7.1",
+		"op-node":       "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainRootstock: {
 		"": "rsksmart/rskj:ARROWHEAD-6.5.1",
@@ -331,7 +341,8 @@ var chainDefaultImages = map[chainsv1alpha2.Chain]map[string]string{
 		"": "",
 	},
 	chainsv1alpha2.ChainZircuit: {
-		"": "",
+		"":        "ghcr.io/conduitxyz/conduit-op-reth:v2.6.0",
+		"op-node": "us-docker.pkg.dev/oplabs-tools-artifacts/images/op-node:v1.22.0",
 	},
 	chainsv1alpha2.ChainZkSync: {
 		"": "matterlabs/external-node:v34.4.0",

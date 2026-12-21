@@ -12,7 +12,7 @@ spec:
   nodeGroup: heavy
   # Default image: see internal/adapters/versions_gen.go
   storage:
-    size: 1Ti
+    size: 2Ti
     storageClass: fast-ssd
   resources:
     requests:

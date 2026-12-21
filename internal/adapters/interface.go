@@ -27,6 +27,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/intstr"
 
 	chainsv1alpha2 "github.com/tazhate/chainplane/api/v1alpha2"
+	"github.com/tazhate/chainplane/internal/snapshot"
 )
 
 // SyncStatus holds the current sync state returned by a HealthCheck.
@@ -103,6 +104,13 @@ type StartupProbeProvider interface {
 // These run AFTER the snapshot-restore init container.
 type InitContainerProvider interface {
 	InitContainers(spec chainsv1alpha2.ChainInstanceSpec) []corev1.Container
+}
+
+// SnapshotSourceProvider is an optional interface for chains whose operator
+// publishes a datadir snapshot that a new node starts from. A nil source
+// means there is none.
+type SnapshotSourceProvider interface {
+	SnapshotSource() *snapshot.Source
 }
 
 // SidecarProvider is an optional interface that adapters can implement

@@ -38,6 +38,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 
 	chainsv1alpha2 "github.com/tazhate/chainplane/api/v1alpha2"
+	"github.com/tazhate/chainplane/internal/adapters"
 	"github.com/tazhate/chainplane/internal/snapshot"
 )
 
@@ -47,17 +48,26 @@ const (
 	defaultSnapshotType = "full"
 )
 
-// snapshotInitContainers returns the MinIO-based snapshot restore init
-// container(s) for the node pod. Returns nil when:
-//   - the MINIO_ENDPOINT env var is not set on the controller pod, or
-//   - spec.snapshot.disabled is true.
-func snapshotInitContainers(node *chainsv1alpha2.ChainInstance) []corev1.Container {
-	endpoint := os.Getenv("MINIO_ENDPOINT")
-	if endpoint == "" {
+// snapshotInitContainers returns the snapshot restore init container(s) for
+// the node pod:
+//   - none when spec.snapshot.disabled is true;
+//   - the chain operator's published snapshot when the adapter names one,
+//     unless spec.snapshot.bucket or key points at an own copy in MinIO;
+//   - otherwise the MinIO restore, if MINIO_ENDPOINT is set on the
+//     controller pod.
+func snapshotInitContainers(node *chainsv1alpha2.ChainInstance, adapter adapters.ChainAdapter) []corev1.Container {
+	snap := node.Spec.Snapshot
+	if snap != nil && snap.Disabled {
 		return nil
 	}
-
-	if node.Spec.Snapshot != nil && node.Spec.Snapshot.Disabled {
+	endpoint := os.Getenv("MINIO_ENDPOINT")
+	ownCopy := endpoint != "" && snap != nil && (snap.Bucket != "" || snap.Key != "")
+	if sp, ok := adapter.(adapters.SnapshotSourceProvider); ok && !ownCopy {
+		if src := sp.SnapshotSource(); src != nil {
+			return []corev1.Container{snapshot.BuildUpstreamContainer(*src)}
+		}
+	}
+	if endpoint == "" {
 		return nil
 	}
 

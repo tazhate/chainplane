@@ -12,7 +12,7 @@ spec:
   nodeGroup: medium
   # Default image: see internal/adapters/versions_gen.go
   storage:
-    size: 500Gi
+    size: 1Ti
     storageClass: fast-ssd
   resources:
     requests:
