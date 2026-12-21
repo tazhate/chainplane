@@ -174,11 +174,16 @@ func gethArgs(spec chainsv1alpha2.ChainInstanceSpec) []string {
 	return append(args, "--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060")
 }
 
-// erigonArgs configures Erigon 2 by flags. Erigon 2 keeps everything unless
-// told to prune, so a full node prunes history, receipts, tx lookup and call
-// traces older than 90k blocks and an archive node passes no --prune.
+// erigonArgs configures Erigon 3 by flags. --externalcl turns off the
+// embedded Caplin consensus client, because the beacon node runs in its own
+// pod and drives Erigon over the Engine API. A full node uses the full prune
+// mode, an archive node the archive one.
 func erigonArgs(spec chainsv1alpha2.ChainInstanceSpec) []string {
-	args := []string{
+	mode := "full"
+	if ethArchive(spec) {
+		mode = "archive"
+	}
+	return []string{
 		"--chain", ethNetwork(spec),
 		"--datadir", ethDataDir,
 		"--port", "30303",
@@ -188,11 +193,9 @@ func erigonArgs(spec chainsv1alpha2.ChainInstanceSpec) []string {
 		"--authrpc.addr", "0.0.0.0", "--authrpc.port", "8551", "--authrpc.vhosts", "*",
 		"--authrpc.jwtsecret", ethJWTPath,
 		"--metrics", "--metrics.addr", "0.0.0.0", "--metrics.port", "6060",
+		"--externalcl",
+		"--prune.mode", mode,
 	}
-	if !ethArchive(spec) {
-		args = append(args, "--prune", "hrtc")
-	}
-	return args
 }
 
 // rethArgs configures reth by flags. reth keeps all history by default;

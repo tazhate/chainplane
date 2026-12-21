@@ -126,8 +126,8 @@ func TestEthereumNetworkAndArchive(t *testing.T) {
 		{ethSpec(eth, "geth", testnet), [][2]string{{"--sepolia", ""}}, nil},
 		{ethSpec(eth, "reth", mainnet), [][2]string{{"--chain", "mainnet"}, {"--full", ""}}, nil},
 		{ethSpec(archive, "reth", testnet), [][2]string{{"--chain", "sepolia"}}, []string{"--full"}},
-		{ethSpec(eth, "erigon", mainnet), [][2]string{{"--chain", "mainnet"}, {"--prune", "hrtc"}}, nil},
-		{ethSpec(archive, "erigon", testnet), [][2]string{{"--chain", "sepolia"}}, []string{"--prune"}},
+		{ethSpec(eth, "erigon", mainnet), [][2]string{{"--chain", "mainnet"}, {"--prune.mode", "full"}, {"--externalcl", ""}}, []string{"--prune"}},
+		{ethSpec(archive, "erigon", testnet), [][2]string{{"--chain", "sepolia"}, {"--prune.mode", "archive"}}, []string{"--prune"}},
 	}
 	for _, tt := range tests {
 		args := ethArgs(t, tt.spec)

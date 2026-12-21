@@ -176,7 +176,7 @@ Chains marked "none, set `spec.image`" have no usable public container image ups
 |-------|-------|----------|---------|
 | `bitcoin` | `lncm/bitcoind:v28.0` | 8332 | 600+ GiB |
 | `litecoin` | `uphold/litecoin-core:0.21` | 9332 | 150+ GiB |
-| `dash` | `dashpay/dashd:23.1.10` | 9998 | 50+ GiB |
+| `dash` | `dashpay/dashd:24.0.7` | 9998 | 50+ GiB |
 | `dogecoin` | `fiftysix/dogecoin-core:1.14.9` | 22555 | 100+ GiB |
 | `rootstock` | `rsksmart/rskj:ARROWHEAD-6.5.1` | 4444 | 100+ GiB |
 | `ethereum-classic` | `etclabscore/core-geth:v1.12.23` | 8545 | 100+ GiB |
@@ -195,8 +195,8 @@ Ethereum supports multiple clients via `spec.client`, nethermind by default:
 |-------|--------|-------|
 | `ethereum` | nethermind | `nethermind/nethermind:2.3.0` |
 | `ethereum` | geth | `ethereum/client-go:v1.17.11` |
-| `ethereum` | reth | `ghcr.io/paradigmxyz/reth:v1.11.4` |
-| `ethereum` | erigon | `erigontech/erigon:v2.61.3` |
+| `ethereum` | reth | `ghcr.io/paradigmxyz/reth:v2.12.1` |
+| `ethereum` | erigon | `erigontech/erigon:v3.8.3` |
 
 ### EVM — OP Stack L2
 
@@ -237,7 +237,7 @@ their own geth forks with `--config /config/config.toml`.
 | `fraxtal` | `us-docker.pkg.dev/oplabs-tools-artifacts/images/op-reth:v2.12.0` | 8545 |
 | `celo` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
 | `manta-pacific` | none, set `spec.image` ([#42](https://github.com/tazhate/chainplane/issues/42)) | 8545 |
-| `morph` | `ghcr.io/morph-l2/node:0.5.7` | 8545 |
+| `morph` | `ghcr.io/morph-l2/node:0.6.6` | 8545 |
 | `metis` | `metisdao/l2geth:v0.3.13` | 8545 |
 | `opbnb` | `ghcr.io/bnb-chain/op-geth:v0.5.11` | 8545 |
 | `hemi` | none, set `spec.image` ([#35](https://github.com/tazhate/chainplane/issues/35)) | 8545 |
@@ -265,9 +265,9 @@ probes use the healthcheck port 3081.
 
 | Chain | Image | RPC Port |
 |-------|-------|----------|
-| `zksync` | `matterlabs/external-node:v29.17.0` | 3060 |
-| `lens` | `matterlabs/external-node:v29.17.0` | 3060 |
-| `abstract` | `matterlabs/external-node:v29.17.0` | 3060 |
+| `zksync` | `matterlabs/external-node:v34.4.0` | 3060 |
+| `lens` | `matterlabs/external-node:v34.4.0` | 3060 |
+| `abstract` | `matterlabs/external-node:v34.4.0` | 3060 |
 | `zero-network` | none, network shut down 2026-08-12 | 3060 |
 | `cronos-zkevm` | `ghcr.io/cronos-labs/external-node:v31.3.0` | 3060 |
 
@@ -275,9 +275,9 @@ probes use the healthcheck port 3081.
 
 | Chain | Image | RPC Port |
 |-------|-------|----------|
-| `polygon` | `ghcr.io/0xpolygon/bor:v2.13.0` | 8545 |
+| `polygon` | `ghcr.io/0xpolygon/bor:v2.13.1` | 8545 |
 | `polygon-zkevm` | `ghcr.io/0xpolygon/cdk-erigon:v2.64.2` | 8545 |
-| `gnosis` | `nethermind/nethermind:1.39.3` | 8545 |
+| `gnosis` | `nethermind/nethermind:2.3.0` | 8545 |
 | `gnosis-beacon` | `sigp/lighthouse:v8.3.3` | 5052 |
 | `mantle` | none, set `spec.image` ([#35](https://github.com/tazhate/chainplane/issues/35)) | 8545 |
 | `linea` | none, set `spec.image` ([#30](https://github.com/tazhate/chainplane/issues/30)) | 8545 |
@@ -305,7 +305,7 @@ probes use the healthcheck port 3081.
 | `monad` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `megaeth` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `plasma` | `ghcr.io/plasmalaboratories/plasma-consensus-public:0.15.0` | 8545 |
-| `moca` | `ghcr.io/mocachain/mocad:v1.5.1` | 8545 |
+| `moca` | `ghcr.io/mocachain/mocad:v2.0.0` | 8545 |
 
 ### Cosmos SDK
 
@@ -314,14 +314,14 @@ All Cosmos chains use `--home /data` for snapshot compatibility.
 | Chain | Image | RPC Port |
 |-------|-------|----------|
 | `cosmos` | `ghcr.io/cosmos/gaia:v28.3.1` | 26657 |
-| `osmosis` | `osmolabs/osmosis:31.1.0` | 26657 |
+| `osmosis` | `osmolabs/osmosis:32.0.4` | 26657 |
 | `sei` | `ghcr.io/sei-protocol/sei:v6.8.0` | 26657 |
 | `axelar` | `axelarnet/axelar-core:v1.6.3` | 26657 |
 | `kava` | `kava/kava:v0.28.2-goleveldb` | 26657 |
 | `evmos` | none, chain halted 2026-05-18 (proposal #331) | 26657 |
 | `dymension` | `ghcr.io/dymensionxyz/dymension:4.0.4` | 26657 |
 | `mezo` | `mezo/mezod:v13.0.4` | 26657 |
-| `moca` | `ghcr.io/mocachain/mocad:v1.5.1` | 26657 |
+| `moca` | `ghcr.io/mocachain/mocad:v2.0.0` | 26657 |
 | `harmony` | `harmonyone/harmony:v2026.1.3` | 9500 |
 
 ### Other chains
@@ -331,17 +331,17 @@ All Cosmos chains use `--home /data` for snapshot compatibility.
 | `solana` | `anzaxyz/agave:v3.1.14` | 8899 | |
 | `bsc` | `ghcr.io/bnb-chain/bsc:1.8.3` | 8545 | |
 | `avalanche` | `avaplatform/avalanchego:v1.15.4` | 9650 | |
-| `ton` | `ghcr.io/ton-blockchain/ton:v2026.11-amd64` | 30003 | custom UDP ADNL NodePort |
-| `tron` | `tronprotocol/java-tron:GreatVoyage-v4.8.2` | 8090 | JDK 11 recommended |
+| `ton` | `ghcr.io/ton-blockchain/ton:v2026.12-amd64` | 30003 | custom UDP ADNL NodePort |
+| `tron` | `tronprotocol/java-tron:GreatVoyage-v4.8.3` | 8090 | JDK 11 recommended |
 | `near` | `nearprotocol/nearcore:2.15.3` | 3030 | state sync via GCS |
 | `xrp` | `xrpllabsofficial/xrpld:3.3.0` | 5005 | |
-| `stellar` | `stellar/stellar-core:29.0.0-3589.4eb833373.noble` | 11626 | |
+| `stellar` | `stellar/stellar-core:30.0.0-3642.0e49751aa.noble` | 11626 | |
 | `cardano` | `ghcr.io/intersectmbo/cardano-node:11.3.0` | 12798 | |
 | `sui` | `mysten/sui-node:mainnet-v1.86.1` | 9000 | |
 | `aptos` | `aptoslabs/validator:aptos-node-v1.48.7-hotfix` | 8080 | |
 | `polkadot` | `parity/polkadot:v1.27.0` | 9944 | |
 | `kusama` | `parity/polkadot:v1.27.0` | 9944 | |
-| `starknet` | `nethermindeth/juno:v0.16.8` | 6060 | uses Juno client |
+| `starknet` | `nethermindeth/juno:v0.17.1` | 6060 | uses Juno client |
 | `filecoin` | `filecoin/lotus:v1.39.2` | 1234 | |
 | `fantom` | none, Opera shut down 2026-06-30 | 18545 | |
 

@@ -18,8 +18,8 @@ This document describes every blockchain adapter supported by the operator, incl
 | Dash | dashd | `dashpay/dashd:23.1.0` | 9998 | - | RPC auth via env vars |
 | Litecoin | litecoind | `uphold/litecoin-core:0.21` | 9332 | - | RPC auth via env vars, custom LITECOIN_DATA env |
 | NEAR | nearcore | `nearprotocol/nearcore:2.10.7` | 3030 | - | HTTP health probe, startup probe (4h) |
-| Polygon | bor | `ghcr.io/0xpolygon/bor:v2.13.0` | 8545 | 8546 | HostPort P2P, Heimdall sidecar |
-| Stellar | stellar-core | `stellar/stellar-core:29.0.0-3589.4eb833373.noble` | 11626 (HTTP) | - | Watcher mode, fast catchup |
+| Polygon | bor | `ghcr.io/0xpolygon/bor:v2.13.1` | 8545 | 8546 | HostPort P2P, Heimdall sidecar |
+| Stellar | stellar-core | `stellar/stellar-core:30.0.0-3642.0e49751aa.noble` | 11626 (HTTP) | - | Watcher mode, fast catchup |
 | Sui | sui-node | `mysten/sui-node:mainnet` | 9000 | - | Init container (formal snapshot), startup probe (1h) |
 | XRP | rippled | `xrpllabsofficial/xrpld:3.1.2` | 5005 (HTTP) | 6006 (WS) | Syncs from current ledger tip (`--net`) |
 | Aptos | aptos-node | `aptoslabs/validator:aptos-node-v1.48.7-hotfix` | 8080 | - | HTTP health probe, startup probe (4h) |
@@ -61,10 +61,10 @@ This document describes every blockchain adapter supported by the operator, incl
 
 **Supported clients:** Nethermind (default), Geth, Reth, Erigon
 **Default images:**
-- Nethermind: `nethermind/nethermind:1.36.1`
-- Geth: `ethereum/client-go:v1.17.1`
-- Reth: `ghcr.io/paradigmxyz/reth:v1.11.3`
-- Erigon: `erigontech/erigon:v2.61.3`
+- Nethermind: `nethermind/nethermind:2.3.0`
+- Geth: `ethereum/client-go:v1.17.11`
+- Reth: `ghcr.io/paradigmxyz/reth:v2.12.1`
+- Erigon: `erigontech/erigon:v3.8.3`
 
 **Registered chains:** `ethereum`, `ethereum-archive`
 
@@ -72,7 +72,7 @@ This document describes every blockchain adapter supported by the operator, incl
 - Nethermind: its built-in `mainnet`/`sepolia` config (`mainnet_archive`/`sepolia_archive` for archive nodes) with `--datadir /data` and the operator's settings as `--Section.Key` flags; the rendered `nethermind.json` lists the same settings for reference and is not read.
 - Geth: the rendered `config.toml` via `--config`, `--sepolia` on testnet. Archive nodes run full sync without pruning.
 - Reth: flags only, no config file. Full nodes pass `--full`; archive nodes keep reth's default of all history.
-- Erigon (v2): flags only, no config file. Full nodes pass `--prune hrtc`; archive nodes do not prune.
+- Erigon (v3): flags only, no config file. `--externalcl` turns off the embedded Caplin consensus client, since the beacon node runs in its own pod. Full nodes pass `--prune.mode full`, archive nodes `--prune.mode archive`. Erigon 3 does not open an Erigon 2 datadir: an erigon node without `spec.image` resyncs after the operator upgrade, so pin `erigontech/erigon:v2.61.3` in `spec.image` to keep an existing one.
 
 **Ports:**
 - RPC: 8545 (HTTP)
@@ -367,7 +367,7 @@ This document describes every blockchain adapter supported by the operator, incl
 ### Polygon (Bor)
 
 **Supported clients:** Bor
-**Default image:** `ghcr.io/0xpolygon/bor:v2.13.0`
+**Default image:** `ghcr.io/0xpolygon/bor:v2.13.1`
 **Config file:** `config.toml`
 
 **Ports:**
@@ -395,7 +395,7 @@ This document describes every blockchain adapter supported by the operator, incl
 ### Stellar
 
 **Supported clients:** stellar-core
-**Default image:** `stellar/stellar-core:29.0.0-3589.4eb833373.noble`
+**Default image:** `stellar/stellar-core:30.0.0-3642.0e49751aa.noble`
 **Config file:** `stellar-core.cfg`
 
 **Ports:**
