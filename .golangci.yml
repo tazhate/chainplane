@@ -42,6 +42,11 @@ linters:
           - lll
           - goconst
           - gocyclo
+      # chainsmoke builds docker CLI argument lists; "run", "--platform"
+      # and friends read better inline than as named constants.
+      - path: "cmd/chainsmoke/"
+        linters:
+          - goconst
       - path: "_test\\.go"
         linters:
           - goconst

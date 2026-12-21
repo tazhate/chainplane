@@ -706,5 +706,5 @@ type ChainInstanceList struct {
 }
 
 func init() {
-	SchemeBuilder.Register(&ChainInstance{}, &ChainInstanceList{})
+	registerTypes(&ChainInstance{}, &ChainInstanceList{})
 }
