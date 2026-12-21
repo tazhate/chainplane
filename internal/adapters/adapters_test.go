@@ -177,12 +177,11 @@ func TestGetUnknownChainReturnsNil(t *testing.T) {
 // container image, the network is shut down (fantom, zero-network, evmos
 // halted 2026-05-18 after proposal #331), or the
 // network moved to a stack the adapter does not model yet (ronin, zircuit,
-// aurora, mantle, hemi; and celo, boba-eth, doma, katana,
+// mantle, hemi; and celo, boba-eth, doma, katana,
 // manta-pacific and swell, which op-reth with its bundled superchain
 // registry does not cover). kroma is shut down as well.
 // Keep this list explicit so a default is never blanked by accident.
 var imageRequiredChains = map[chainsv1alpha2.Chain]bool{
-	chainsv1alpha2.ChainAurora:       true,
 	chainsv1alpha2.ChainBitTorrent:   true,
 	chainsv1alpha2.ChainBobaEth:      true,
 	chainsv1alpha2.ChainCelo:         true,

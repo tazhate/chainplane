@@ -288,7 +288,7 @@ probes use the healthcheck port 3081.
 | `core` | `ghcr.io/coredao-org/core-chain:1.0.27` | 8545 |
 | `wemix` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8588 |
 | `immutable-zkevm` | `ghcr.io/immutable/immutable-geth/immutable-geth:v1.0.0-beta.17` | 8545 |
-| `aurora` | none, set `spec.image` ([#31](https://github.com/tazhate/chainplane/issues/31)) | 8545 |
+| `aurora` | `ghcr.io/aurora-is-near/relayer2-public:2.1.17` | 8545 |
 | `telos` | none, set `spec.image` ([#32](https://github.com/tazhate/chainplane/issues/32)) | 8545 |
 | `thundercore` | `thundercore/thunder:r4.3.8` | 8545 |
 | `klaytn` (Kaia) | `kaiachain/kaia:v2.2.2` | 8551 |

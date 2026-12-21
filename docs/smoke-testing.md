@@ -25,7 +25,7 @@ For each `config/samples/chains_v1alpha2_chaininstance_*.yaml`, chainsmoke rende
 
 Keep `--tmpfs-size` at 4g or more. geth and its forks watch free space on the data directory and shut down with "Low disk space. Gracefully shutting down" on a 1g tmpfs. chainsmoke reports that line, and "no space left on device", as WARN "tmpfs too small" rather than FAIL, but the node has still not run its full window.
 
-Chains whose default image is empty (the image has to come from `spec.image`, e.g. aurora) are SKIP "no default image (spec.image required)" unless `--image` supplies one.
+Chains whose default image is empty (the image has to come from `spec.image`, e.g. monad) are SKIP "no default image (spec.image required)" unless `--image` supplies one.
 
 ### Pods with sidecars
 

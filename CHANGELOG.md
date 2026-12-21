@@ -10,6 +10,13 @@ release until the API is promoted to `v1beta1`.
 
 ## [Unreleased]
 
+### Added
+
+- **aurora** runs the Aurora Standalone RPC stack in one pod: the relayer as
+  the main container and a refiner sidecar with an embedded NEAR node. It no
+  longer needs `spec.image`. The first start downloads three snapshots, about
+  725 GB in total (#31).
+
 ## [0.6.0] - 2026-12-21
 
 Toolchain refresh (Go 1.27, Kubernetes libraries 0.37), a pass over every

@@ -35,12 +35,11 @@ The `ChainInstanceReconciler` compares the running pod's image tag against `late
 
 ## Chains Without Auto-Tracking
 
-The following 5 adapters publish only a `:latest` tag and do not include version information in their image tags. Auto-tracking via `VersionPolicy` is not possible for these chains:
+The following 4 adapters publish only a `:latest` tag and do not include version information in their image tags. Auto-tracking via `VersionPolicy` is not possible for these chains:
 
 | Chain | Image |
 |---|---|
 | Aptos | varies |
-| Aurora | varies |
 | HyperLiquid | varies |
 | MegaETH | varies |
 | Monad | varies |

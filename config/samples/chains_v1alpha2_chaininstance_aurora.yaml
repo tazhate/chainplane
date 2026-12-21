@@ -11,16 +11,19 @@ spec:
   nodeType: rpc
   nodeGroup: heavy
   # Default image: see internal/adapters/versions_gen.go
+  # The first start downloads about 725 GB of snapshots. The relayer signs
+  # transactions with a generated NEAR account (/data/config/relayer.json);
+  # eth_sendRawTransaction works only after that account is funded on NEAR.
   storage:
-    size: 500Gi
+    size: 2Ti
     storageClass: fast-ssd
   resources:
     requests:
-      cpu: "4"
-      memory: 8Gi
-    limits:
       cpu: "8"
-      memory: 16Gi
+      memory: 32Gi
+    limits:
+      cpu: "16"
+      memory: 64Gi
   rpc:
     enabled: true
     port: 8545
